@@ -108,14 +108,23 @@ function mount(stage: Element, desktop: boolean) {
 
   play(stage.querySelector('.product'), desktop, (timeline) => {
     const section = stage.querySelector('.product')
+    const headingRise = desktop ? PRODUCT_HEADING_RISE : rise
     spread(
       timeline,
       section,
       desktop ? '.product__heading' : '.product__copy',
-      desktop ? PRODUCT_HEADING_RISE : rise,
+      headingRise,
       desktop,
     )
-    if (!section || desktop) return
+    if (!section) return
+    if (desktop) {
+      // The body is the line nearest the screens. Move the screens by the same
+      // amount so the copy cannot travel through them.
+      drop(timeline, section.querySelector('.product-stage'), {
+        y: headingRise[headingRise.length - 1],
+      })
+      return
+    }
     drop(timeline, section.querySelector('.product-carousel'), {
       scale: MOBILE_PRODUCT_SCALE,
       transformOrigin: 'center center',
@@ -188,12 +197,6 @@ function mountPages(stage: Element, desktop: boolean) {
           lines: ['.response__pill', '.response__desktop-title', '.response__desktop-body'],
           items: '.response__benefit',
         },
-        {
-          trigger: '.team',
-          box: '.team__heading-block',
-          lines: ['.team__pill', '.team__desktop-title', '.team__lead'],
-          items: '.team__feature',
-        },
       ]
     : [
         {
@@ -219,12 +222,6 @@ function mountPages(stage: Element, desktop: boolean) {
           box: '.response__copy',
           lines: ['.response__eyebrow', '.response__title', '.response__body'],
           items: '.response__item',
-        },
-        {
-          trigger: '.team',
-          box: '.team__copy',
-          lines: ['.team__eyebrow', '.team__title', '.team__body'],
-          items: '.team__item',
         },
       ]
 
