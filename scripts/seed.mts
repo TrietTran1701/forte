@@ -216,12 +216,14 @@ async function seed() {
     }
   }
 
-  console.log('\nSeed complete.')
-  console.log(`Media: created=${mediaCreated} skipped=${mediaSkipped} failed=${mediaFailed}`)
+  console.log('\nSeed complete (full content + images).')
+  console.log(`Media (images): created=${mediaCreated} skipped=${mediaSkipped} failed=${mediaFailed}`)
   console.log(
-    `Content: created=${contentCreated} updated=${contentUpdated} failed=${contentFailed}`,
+    `Website Content (copy + linked images): created=${contentCreated} updated=${contentUpdated} failed=${contentFailed}`,
   )
-  console.log('Open /admin → Site Content / Media to review. Frontend reads these after seed.')
+  console.log('Open /admin → Website Content to edit titles/descriptions/CTAs.')
+  console.log('Open /admin → Media to review the image library.')
+  console.log('After seed, the public site prefers this CMS data over code fallbacks.')
 
   if (mediaFailed > 0 || contentFailed > 0) process.exitCode = 1
 

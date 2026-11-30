@@ -16,12 +16,12 @@ Copy `.env.example` to `.env` and set at least `DATABASE_URL`, `PAYLOAD_SECRET`,
 
 The landing page works **without** seeding — it falls back to built-in copy and `public/images`.
 
-When you want to manage content in Admin, seed baseline Media + Site Content:
+`npm run seed` loads **full website copy + images** into Admin (not images only):
 
 ```bash
 npm run seed
 ```
 
-After seeding, the frontend prefers CMS data. Edit later in `/admin` → **Site Content** / **Media**.
+Then edit in `/admin` → **Website Content** (titles, descriptions, CTAs, linked images) and **Media** (image library). After seeding, the frontend prefers CMS data.
 
 Production deploy on Linux + Nginx: see [`doc/trien-khai-nginx-linux.md`](doc/trien-khai-nginx-linux.md).

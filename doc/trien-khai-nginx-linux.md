@@ -251,12 +251,21 @@ Chỉ cần seed khi bạn muốn quản trị nội dung qua CMS (không upload
 
 ---
 
-## Bước 7 — (Tuỳ chọn) Seed ảnh + nội dung vào Payload Admin
+## Bước 7 — (Tuỳ chọn) Seed **full content + ảnh** vào Payload Admin
 
-Chạy **sau khi** đã tạo tài khoản admin ở bước 6, **khi sẵn sàng dùng CMS**. Lệnh này:
+Chạy **sau khi** đã tạo tài khoản admin ở bước 6, **khi sẵn sàng dùng CMS**.
 
-1. Đưa ảnh từ `public/images/` vào collection **Media**
-2. Tạo các block nội dung trong collection **Site Content** (hero, section, card, footer…) và gắn ảnh tương ứng
+`npm run seed` nạp **đầy đủ**, không chỉ ảnh:
+
+1. **Media** — toàn bộ ảnh từ `public/images/`
+2. **Website Content** — toàn bộ chữ/CTA của landing (hero, section, card, footer…) và **gắn sẵn ảnh** tương ứng
+
+Sau seed, trong `/admin` bạn sẽ thấy nhóm **Website**:
+
+| Menu | Có gì |
+| --- | --- |
+| **Website Content** | Tiêu đề, mô tả, CTA, ảnh theo từng block (ví dụ `home.hero`) |
+| **Media** | Thư viện ảnh dùng bởi các block trên |
 
 ```bash
 cd /var/www/forte
@@ -267,15 +276,16 @@ sudo systemctl restart forte
 
 Kết quả mong đợi:
 
-- Terminal in `Seed complete` với Media + Content counters
-- Vào `https://forte.example.com/admin` → **Media** và **Site Content** đã có dữ liệu
-- Mở trang chủ / các trang con: nội dung khớp với seed (đọc từ CMS)
+- Terminal in `Seed complete (full content + images)` với counter **Media** và **Website Content**
+- `/admin` → **Website Content**: nhiều dòng đã có title/description/ảnh
+- `/admin` → **Media**: danh sách ảnh
+- Trang public đọc từ CMS (ưu tiên hơn fallback trong code)
 
 Ghi chú:
 
 - Bỏ qua bước này cũng được: landing vẫn chạy bình thường nhờ fallback trong code.
-- Chạy lại vẫn an toàn: Media trùng tên được bỏ qua; Site Content được **cập nhật theo key**.
-- Sau khi sửa trong Admin, refresh trang để thấy thay đổi (`force-dynamic`).
+- Chạy lại vẫn an toàn: Media trùng tên được bỏ qua; Website Content được **cập nhật theo key**.
+- Muốn sửa nội dung cho client: vào **Website Content**, mở đúng block (theo `key` / title), sửa chữ hoặc đổi ảnh, save, rồi refresh trang public.
 
 ---
 

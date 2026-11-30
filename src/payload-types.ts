@@ -146,6 +146,8 @@ export interface User {
   collection: 'users';
 }
 /**
+ * Image library used by Website Content blocks. Filled by npm run seed.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
@@ -167,7 +169,7 @@ export interface Media {
   focalY?: number | null;
 }
 /**
- * Editable website copy and images. Each row is one block on the site (hero, card, footer, …).
+ * Full landing-page copy and linked images. Seed fills these rows; edit here to update the public site.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-content".
@@ -175,19 +177,40 @@ export interface Media {
 export interface SiteContent {
   id: number;
   /**
-   * Stable id used by the frontend, e.g. home.hero or products.software.1
+   * Stable id used by the frontend, e.g. home.hero or products.software.1 — do not rename casually.
    */
   key: string;
+  /**
+   * Small label above the title (optional)
+   */
   eyebrow?: string | null;
+  /**
+   * Main heading / card title shown on the website
+   */
   title?: string | null;
+  /**
+   * Body copy. For benefit lists, put one item per line.
+   */
   description?: string | null;
+  /**
+   * Button label (optional)
+   */
   ctaLabel?: string | null;
+  /**
+   * Button link, e.g. /contact (optional)
+   */
   ctaHref?: string | null;
   /**
    * Primary / mobile image when desktop+mobile are not split
    */
   image?: (number | null) | Media;
+  /**
+   * Desktop image (optional)
+   */
   imageDesktop?: (number | null) | Media;
+  /**
+   * Mobile image (optional)
+   */
   imageMobile?: (number | null) | Media;
   updatedAt: string;
   createdAt: string;
