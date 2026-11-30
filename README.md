@@ -9,8 +9,9 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Copy `.env.example` to `.env` and set at least `DATABASE_URL`, `PAYLOAD_SECRET`, and `NEXT_PUBLIC_SERVER_URL`.
 
-Set `NEXT_PUBLIC_SERVER_URL` when you need a canonical origin for metadata, `robots.txt`, and the sitemap. See `.env.example`.
+- Website: [http://localhost:3000](http://localhost:3000)
+- Admin (Payload CMS): [http://localhost:3000/admin](http://localhost:3000/admin)
 
-The Payload CMS app is on the `payload` branch.
+Production deploy on Linux + Nginx: see [`doc/trien-khai-nginx-linux.md`](doc/trien-khai-nginx-linux.md).
