@@ -13,14 +13,14 @@ const LARGE = { width: 591, height: 392 }
 const SMALL = { width: 327, height: 216 }
 const SLIDE_SECONDS = 0.5
 
-type ProductSlide = {
+export type ProductDesktopSlide = {
   src: string
   alt: string
   title: string
   description: string
 }
 
-const productSlides: ProductSlide[] = [
+const defaultProductSlides: ProductDesktopSlide[] = [
   {
     src: '/images/home/product-connect.png',
     alt: 'Forte dashboard coordinating connected drones, docks, and fleet telemetry',
@@ -44,7 +44,13 @@ const productSlides: ProductSlide[] = [
   },
 ]
 
-export function ProductDesktop({ bodyClassName }: { bodyClassName: string }) {
+export function ProductDesktop({
+  bodyClassName,
+  slides: productSlides = defaultProductSlides,
+}: {
+  bodyClassName: string
+  slides?: ProductDesktopSlide[]
+}) {
   const rootRef = useRef<HTMLDivElement>(null)
   const goToRef = useRef<(index: number) => void>(() => {})
   const [activeIndex, setActiveIndex] = useState(0)

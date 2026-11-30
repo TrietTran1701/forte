@@ -1,15 +1,15 @@
 import React from 'react'
 
-type CustomerCard = {
+export type CustomerCard = {
   src: string
-  width: number
-  height: number
+  width?: number
+  height?: number
   alt: string
   title: string
   description: string
 }
 
-const customerCards: CustomerCard[] = [
+const defaultCustomerCards: CustomerCard[] = [
   {
     src: '/images/home/customer-residential.png',
     width: 1415,
@@ -44,15 +44,34 @@ const customerCards: CustomerCard[] = [
   },
 ]
 
-export function CustomersDesktop({ bodyClassName }: { bodyClassName: string }) {
+export type CustomersDesktopHeading = {
+  eyebrow: string
+  title: string
+  description: string
+}
+
+const defaultHeading: CustomersDesktopHeading = {
+  eyebrow: 'Who we serve',
+  title: 'One platform. Different needs.',
+  description:
+    'Forte adapts to every environment, making security smarter, faster, and more efficient.',
+}
+
+export function CustomersDesktop({
+  bodyClassName,
+  cards: customerCards = defaultCustomerCards,
+  heading = defaultHeading,
+}: {
+  bodyClassName: string
+  cards?: CustomerCard[]
+  heading?: CustomersDesktopHeading
+}) {
   return (
     <div className="customers__desktop">
       <div className="customers__heading">
-        <p className={`customers__pill ${bodyClassName}`}>Who we serve</p>
-        <h2 className="customers__title">One platform. Different needs.</h2>
-        <p className={`customers__body ${bodyClassName}`}>
-          Forte adapts to every environment, making security smarter, faster, and more efficient.
-        </p>
+        <p className={`customers__pill ${bodyClassName}`}>{heading.eyebrow}</p>
+        <h2 className="customers__title">{heading.title}</h2>
+        <p className={`customers__body ${bodyClassName}`}>{heading.description}</p>
       </div>
       <div className="customers-grid">
         {customerCards.map((card) => (
@@ -61,9 +80,9 @@ export function CustomersDesktop({ bodyClassName }: { bodyClassName: string }) {
               <img
                 alt={card.alt}
                 className="customers-grid__image"
-                height={card.height}
+                height={card.height ?? 1890}
                 src={card.src}
-                width={card.width}
+                width={card.width ?? 1415}
               />
             </div>
             <p className={`customers-grid__caption ${bodyClassName}`}>

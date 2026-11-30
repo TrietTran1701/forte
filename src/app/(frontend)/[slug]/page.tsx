@@ -2,6 +2,10 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import React from 'react'
 
+import { getSiteContentMap } from '@/lib/cms/get-site-content'
+import type { CmsBlock } from '@/lib/cms/types'
+
+import { mapBlocks, sectionFromBlock, type ContentMap } from '../cms-blocks'
 import { bodyFont, displayFont } from '../fonts'
 import { HeroFit } from '../hero-fit'
 import { PageScroll } from '../home-scroll'
@@ -29,6 +33,132 @@ export function generateStaticParams() {
   return sitePages.map((page) => ({ slug: page.slug }))
 }
 
+const withTerminalPunctuation = (text: string) => (/[.!?]$/.test(text) ? text : `${text}.`)
+
+const imageSlide = (block: CmsBlock) =>
+  block.image?.url && block.title && block.description
+    ? {
+        src: block.image.url,
+        alt: block.image.alt || block.title,
+        title: block.title,
+        description: block.description,
+      }
+    : null
+
+function productProps(content: ContentMap) {
+  return {
+    softwareSlides: mapBlocks(content, 'products.software', imageSlide),
+    softwareFeatures: mapBlocks(content, 'products.software', (block) => {
+      const image = block.imageDesktop ?? block.image
+      if (!image?.url || !block.title || !block.description) return null
+      const position = Number(block.key.split('.').pop()) - 1
+      return {
+        src: image.url,
+        alt: image.alt || block.title,
+        width: image.width ?? undefined,
+        height: image.height ?? undefined,
+        title: block.title,
+        description: block.description,
+        contain: position === 0,
+        flip: position % 2 === 1,
+      }
+    }),
+    hardwareCards: mapBlocks(content, 'products.hardware', (block) => {
+      if (!block.image?.url || !block.title || !block.description) return null
+      const position = Number(block.key.split('.').pop()) - 1
+      return {
+        src: block.image.url,
+        alt: block.image.alt || block.title,
+        width: block.image.width ?? undefined,
+        height: block.image.height ?? undefined,
+        label: withTerminalPunctuation(block.title),
+        description: block.description,
+        framed: position === 1,
+      }
+    }),
+    hardwareDesktop: mapBlocks(content, 'products.hardware', (block) => {
+      const image = block.imageDesktop ?? block.image
+      if (!image?.url || !block.title || !block.description) return null
+      return {
+        src: image.url,
+        alt: image.alt || block.title,
+        width: image.width ?? undefined,
+        height: image.height ?? undefined,
+        title: block.title,
+        description: block.description,
+      }
+    }),
+  }
+}
+
+function applicationProps(content: ContentMap) {
+  const response = content.get('applications.response')
+
+  return {
+    customerSlides: mapBlocks(content, 'applications.customer', (block) => {
+      if (!block.image?.url || !block.imageDesktop?.url || !block.title || !block.description) {
+        return null
+      }
+      return {
+        src: block.image.url,
+        desktopSrc: block.imageDesktop.url,
+        desktopWidth: block.imageDesktop.width ?? undefined,
+        desktopHeight: block.imageDesktop.height ?? undefined,
+        alt: block.image.alt || block.title,
+        title: block.title,
+        description: block.description,
+      }
+    }),
+    useCases: mapBlocks(content, 'applications.response', (block) => {
+      if (!block.image?.url || !block.imageDesktop?.url || !block.title || !block.description) {
+        return null
+      }
+      return {
+        src: block.image.url,
+        desktopSrc: block.imageDesktop.url,
+        desktopWidth: block.imageDesktop.width ?? undefined,
+        desktopHeight: block.imageDesktop.height ?? undefined,
+        alt: '',
+        title: block.title,
+        description: block.description,
+      }
+    }),
+    responseDesktopImage: response?.imageDesktop?.url,
+    responseMobileImage: response?.imageMobile?.url ?? response?.image?.url,
+  }
+}
+
+function aboutProps(content: ContentMap) {
+  const logos = mapBlocks(content, 'about.partner', (block) => {
+    const image = block.image
+    if (!image?.url || !block.title) return null
+    return {
+      mobile: { src: image.url, alt: block.title },
+      desktop: {
+        src: block.imageDesktop?.url ?? image.url,
+        alt: block.title,
+        width: block.imageDesktop?.width ?? undefined,
+        height: block.imageDesktop?.height ?? undefined,
+      },
+    }
+  })
+
+  // The first four logos are investors; the remainder are strategic partners.
+  return {
+    team: mapBlocks(content, 'about.team', (block) => {
+      if (!block.image?.url || !block.title || !block.description) return null
+      return {
+        src: block.image.url,
+        desktopSrc: block.imageDesktop?.url ?? block.image.url,
+        title: block.title,
+        body: block.description,
+      }
+    }),
+    investors: logos?.slice(0, 4),
+    partners: logos?.slice(4),
+  }
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -39,15 +169,20 @@ export async function generateMetadata({
 
   if (!page) return {}
 
+  const content = await getSiteContentMap()
+
   return {
     title: page.crumb,
     description:
       slug === 'products'
-        ? 'Intelligent mission control, autonomous drones, and wireless charging. Designed to work together.'
+        ? (content.get('products.hero')?.description ??
+          'Intelligent mission control, autonomous drones, and wireless charging. Designed to work together.')
         : slug === 'applications'
-          ? 'Forte combines collaborative drone autonomy with AI-assisted visual analysis to support teams on the ground.'
-          :       slug === 'about-us'
-            ? 'To unlock the full potential of accessible robotics, bringing forth a future where fully autonomous, multi-agent systems collaborate seamlessly to serve human needs.'
+          ? (content.get('applications.hero')?.description ??
+            'Forte combines collaborative drone autonomy with AI-assisted visual analysis to support teams on the ground.')
+          : slug === 'about-us'
+            ? (content.get('about.hero')?.description ??
+              'To unlock the full potential of accessible robotics, bringing forth a future where fully autonomous, multi-agent systems collaborate seamlessly to serve human needs.')
             : slug === 'contact'
               ? 'See Forte in action. Request a demo for 24/7 autonomous monitoring, real-time alerts, and scalable site protection.'
               : 'We’re working on something great. Please check back later.',
@@ -63,6 +198,11 @@ export default async function PlaceholderPage({
   const page = getSitePage(slug)
 
   if (!page) notFound()
+
+  const content = await getSiteContentMap()
+  const product = productProps(content)
+  const application = applicationProps(content)
+  const about = aboutProps(content)
 
   const desktopNav = sitePages.filter(
     (item) => item.slug !== 'contact' && item.slug !== 'technology',
@@ -103,18 +243,83 @@ export default async function PlaceholderPage({
           </a>
         </div>
       </SiteHeader>
-      {isProducts ? <ProductHero bodyClassName={bodyFont.className} /> : null}
-      {isApplications ? <ApplicationHero bodyClassName={bodyFont.className} /> : null}
-      {isAbout ? <AboutHero bodyClassName={bodyFont.className} /> : null}
-      {isContact ? <ContactHero bodyClassName={bodyFont.className} /> : null}
-      {isAbout ? <AboutTeam bodyClassName={bodyFont.className} /> : null}
-      {isAbout ? <AboutPartners bodyClassName={bodyFont.className} /> : null}
-      {isApplications ? <ApplicationCustomers bodyClassName={bodyFont.className} /> : null}
-      {isApplications ? <ApplicationResponse bodyClassName={bodyFont.className} /> : null}
-      {isApplications ? <ApplicationContact bodyClassName={bodyFont.className} /> : null}
-      {isProducts ? <SoftwareSection bodyClassName={bodyFont.className} /> : null}
-      {isProducts ? <HardwareSection bodyClassName={bodyFont.className} /> : null}
-      {isProducts ? <ProductContact bodyClassName={bodyFont.className} /> : null}
+      {isProducts ? (
+        <ProductHero bodyClassName={bodyFont.className} content={content.get('products.hero')} />
+      ) : null}
+      {isApplications ? (
+        <ApplicationHero
+          bodyClassName={bodyFont.className}
+          content={content.get('applications.hero')}
+        />
+      ) : null}
+      {isAbout ? (
+        <AboutHero bodyClassName={bodyFont.className} content={content.get('about.hero')} />
+      ) : null}
+      {isContact ? (
+        <ContactHero bodyClassName={bodyFont.className} content={content.get('contact.hero')} />
+      ) : null}
+      {isAbout ? (
+        <AboutTeam
+          bodyClassName={bodyFont.className}
+          content={sectionFromBlock(content.get('about.team'))}
+          items={about.team}
+        />
+      ) : null}
+      {isAbout ? (
+        <AboutPartners
+          bodyClassName={bodyFont.className}
+          content={sectionFromBlock(content.get('about.partners'))}
+          desktopInvestors={about.investors?.map((logo) => logo.desktop)}
+          desktopPartners={about.partners?.map((logo) => logo.desktop)}
+          investors={about.investors?.map((logo) => logo.mobile)}
+          partners={about.partners?.map((logo) => logo.mobile)}
+        />
+      ) : null}
+      {isApplications ? (
+        <ApplicationCustomers
+          bodyClassName={bodyFont.className}
+          heading={sectionFromBlock(content.get('applications.customers'))}
+          slides={application.customerSlides}
+        />
+      ) : null}
+      {isApplications ? (
+        <ApplicationResponse
+          bodyClassName={bodyFont.className}
+          content={sectionFromBlock(content.get('applications.response'))}
+          desktopContent={sectionFromBlock(content.get('applications.response.desktop'))}
+          desktopImageSrc={application.responseDesktopImage}
+          mobileImageSrc={application.responseMobileImage}
+          useCases={application.useCases}
+        />
+      ) : null}
+      {isApplications ? (
+        <ApplicationContact
+          bodyClassName={bodyFont.className}
+          content={content.get('applications.contact')}
+        />
+      ) : null}
+      {isProducts ? (
+        <SoftwareSection
+          bodyClassName={bodyFont.className}
+          content={sectionFromBlock(content.get('products.software'))}
+          features={product.softwareFeatures}
+          slides={product.softwareSlides}
+        />
+      ) : null}
+      {isProducts ? (
+        <HardwareSection
+          bodyClassName={bodyFont.className}
+          cards={product.hardwareCards}
+          content={sectionFromBlock(content.get('products.hardware'))}
+          desktopItems={product.hardwareDesktop}
+        />
+      ) : null}
+      {isProducts ? (
+        <ProductContact
+          bodyClassName={bodyFont.className}
+          content={content.get('products.contact')}
+        />
+      ) : null}
       {hasHero ? null : (
         <section className="construction">
           <nav aria-label="Breadcrumb" className={`construction__crumb ${bodyFont.className}`}>
@@ -161,7 +366,11 @@ export default async function PlaceholderPage({
           </p>
         </div>
       </section>
-      <SiteFooter bodyClassName={bodyFont.className} swapped={isAbout} />
+      <SiteFooter
+        bodyClassName={bodyFont.className}
+        content={content.get('site.footer')}
+        swapped={isAbout}
+      />
     </div>
   )
 }

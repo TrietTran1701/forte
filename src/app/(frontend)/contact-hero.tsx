@@ -1,19 +1,43 @@
 import React from 'react'
 
-export function ContactHero({ bodyClassName }: { bodyClassName: string }) {
+import { linesFromDescription } from '@/lib/cms/text'
+import type { CmsBlock } from '@/lib/cms/types'
+
+import { imageMimeType } from './cms-content'
+
+const defaultBenefits = [
+  '24/7 autonomous monitoring',
+  'Real-time alerts & visibility',
+  'Scalable site protection',
+  'Expert support',
+]
+
+export function ContactHero({
+  bodyClassName,
+  content,
+}: {
+  bodyClassName: string
+  content?: CmsBlock
+}) {
+  const desktopSrc = content?.imageDesktop?.url ?? '/images/home/contact-desktop.png'
+  const mobileSrc = content?.imageMobile?.url ?? '/images/contact.png'
+  const desktopType = imageMimeType(desktopSrc)
+  const benefitLines = linesFromDescription(content?.description)
+  const benefits = benefitLines.length > 0 ? benefitLines : defaultBenefits
+
   return (
     <section aria-labelledby="contact-hero-heading" className="hero contact-hero">
       <link
         rel="preload"
         as="image"
-        href="/images/home/contact-desktop.png"
+        href={desktopSrc}
         media="(min-width: 768px)"
         fetchPriority="high"
       />
       <link
         rel="preload"
         as="image"
-        href="/images/contact.png"
+        href={mobileSrc}
         media="(max-width: 767px)"
         fetchPriority="high"
       />
@@ -21,15 +45,15 @@ export function ContactHero({ bodyClassName }: { bodyClassName: string }) {
         <picture>
           <source
             media="(min-width: 768px)"
-            srcSet="/images/home/contact-desktop.png"
-            type="image/png"
+            srcSet={desktopSrc}
+            type={desktopType}
           />
           <img
             alt=""
             className="contact-hero__photo"
             fetchPriority="high"
             height={1672}
-            src="/images/contact.png"
+            src={mobileSrc}
             width={941}
           />
         </picture>
@@ -38,16 +62,15 @@ export function ContactHero({ bodyClassName }: { bodyClassName: string }) {
       <div className="hero__copy">
         <div className="contact__copy">
           <div className="contact__intro">
-            <p className={`contact__eyebrow ${bodyClassName}`}>Request a demo</p>
+            <p className={`contact__eyebrow ${bodyClassName}`}>{content?.eyebrow ?? 'Request a demo'}</p>
             <h1 className="contact__title" id="contact-hero-heading">
-              See Forte in action
+              {content?.title ?? 'See Forte in action'}
             </h1>
           </div>
           <ul className={`contact__benefits ${bodyClassName}`}>
-            <li>24/7 autonomous monitoring</li>
-            <li>Real-time alerts & visibility</li>
-            <li>Scalable site protection</li>
-            <li>Expert support</li>
+            {benefits.map((benefit) => (
+              <li key={benefit}>{benefit}</li>
+            ))}
           </ul>
         </div>
         <div className={`contact__form ${bodyClassName}`}>
@@ -55,8 +78,8 @@ export function ContactHero({ bodyClassName }: { bodyClassName: string }) {
             <img alt="" className="contact__mail" height={20} src="/mail.svg" width={20} />
             <input aria-label="Work email address" placeholder="Work email address" type="email" />
           </label>
-          <a className="contact__submit" href="/contact">
-            Get a Demo
+          <a className="contact__submit" href={content?.ctaHref ?? '/contact'}>
+            {content?.ctaLabel ?? 'Get a Demo'}
           </a>
         </div>
       </div>

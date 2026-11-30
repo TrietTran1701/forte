@@ -1,6 +1,35 @@
 import React from 'react'
 
-const hardwareDesktop = [
+import { withDefaults, type SectionContent } from './cms-content'
+
+export type HardwareDesktopItem = {
+  src: string
+  alt: string
+  width?: number
+  height?: number
+  title: string
+  description: string
+  crop?: string
+}
+
+export type HardwareCardItem = {
+  src: string
+  alt: string
+  width?: number
+  height?: number
+  label: string
+  description: string
+  framed?: boolean
+}
+
+const defaultContent: Required<SectionContent> = {
+  eyebrow: 'Integrated Hardware',
+  title: 'Built to work together, from flight to charging',
+  description:
+    'Purpose-built drones and lightweight landing pads support the mission control software as part of a connected operational system.',
+}
+
+const defaultHardwareDesktop: HardwareDesktopItem[] = [
   {
     src: '/images/product/hardware-desktop-1.png',
     alt: 'Autonomous drones parked on a wet landing surface at sunset',
@@ -21,7 +50,7 @@ const hardwareDesktop = [
   },
 ]
 
-const hardwareCards = [
+const defaultHardwareCards: HardwareCardItem[] = [
   {
     src: '/images/product/hardware-1.png',
     alt: 'Autonomous drones parked on a wet landing surface at sunset',
@@ -41,20 +70,31 @@ const hardwareCards = [
   },
 ]
 
-export function HardwareSection({ bodyClassName }: { bodyClassName: string }) {
+const desktopCrops = ['hardware__photo--drones', 'hardware__photo--pads']
+
+export function HardwareSection({
+  bodyClassName,
+  content,
+  cards: hardwareCards = defaultHardwareCards,
+  desktopItems: hardwareDesktop = defaultHardwareDesktop,
+}: {
+  bodyClassName: string
+  content?: SectionContent
+  cards?: HardwareCardItem[]
+  desktopItems?: HardwareDesktopItem[]
+}) {
+  const section = withDefaults(defaultContent, content)
+
   return (
     <section aria-labelledby="hardware-heading" className="product hardware">
       <div className="product__copy">
         <div className="product__intro">
-          <p className={`product__eyebrow ${bodyClassName}`}>Integrated Hardware</p>
+          <p className={`product__eyebrow ${bodyClassName}`}>{section.eyebrow}</p>
           <h2 className="product__title" id="hardware-heading">
-            Built to work together, from flight to charging
+            {section.title}
           </h2>
         </div>
-        <p className={`product__body ${bodyClassName}`}>
-          Purpose-built drones and lightweight landing pads support the mission control software as
-          part of a connected operational system.
-        </p>
+        <p className={`product__body ${bodyClassName}`}>{section.description}</p>
       </div>
       <div className="hardware__list">
         {hardwareCards.map((card) => (
@@ -63,9 +103,9 @@ export function HardwareSection({ bodyClassName }: { bodyClassName: string }) {
               <img
                 alt={card.alt}
                 className={card.framed ? 'hardware__image hardware__image--framed' : 'hardware__image'}
-                height={card.height}
+                height={card.height ?? 1044}
                 src={card.src}
-                width={card.width}
+                width={card.width ?? 1507}
               />
             </div>
             <p className={`hardware__caption ${bodyClassName}`}>
@@ -76,22 +116,19 @@ export function HardwareSection({ bodyClassName }: { bodyClassName: string }) {
       </div>
       <div className="hardware__desktop">
         <div className="hardware__heading">
-          <p className={`hardware__pill ${bodyClassName}`}>Integrated Hardware</p>
-          <h2 className="hardware__title">Built to work together, from flight to charging</h2>
-          <p className={`hardware__lead ${bodyClassName}`}>
-            Purpose-built drones and lightweight landing pads support the mission control software as
-            part of a connected operational system.
-          </p>
+          <p className={`hardware__pill ${bodyClassName}`}>{section.eyebrow}</p>
+          <h2 className="hardware__title">{section.title}</h2>
+          <p className={`hardware__lead ${bodyClassName}`}>{section.description}</p>
         </div>
         <div className="hardware__grid">
-          {hardwareDesktop.map((card) => (
+          {hardwareDesktop.map((card, index) => (
             <article className="hardware__tile" key={card.src}>
               <img
                 alt={card.alt}
-                className={`hardware__photo ${card.crop}`}
-                height={card.height}
+                className={`hardware__photo ${card.crop ?? desktopCrops[index] ?? ''}`.trim()}
+                height={card.height ?? 1044}
                 src={card.src}
-                width={card.width}
+                width={card.width ?? 1507}
               />
               <div className={`hardware__overlay ${bodyClassName}`}>
                 <h3 className="hardware__name">{card.title}</h3>

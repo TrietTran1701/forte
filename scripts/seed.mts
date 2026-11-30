@@ -1,10 +1,8 @@
 /**
- * Seed Payload Media from the website's public/images assets.
+ * Seed Payload Media + Site Content from the website baseline.
  *
- * Run after the app is configured (.env) and after the first admin user
- * has been created at /admin (recommended).
- *
- * Safe to re-run: existing files (matched by seeded filename) are skipped.
+ * Run after .env is configured. Safe to re-run (skips existing media filenames
+ * and updates site-content rows by key).
  */
 import { existsSync } from 'node:fs'
 import { readdir, readFile, stat } from 'node:fs/promises'
@@ -16,27 +14,25 @@ const __filename = fileURLToPath(import.meta.url)
 const rootDir = path.resolve(path.dirname(__filename), '..')
 const imagesRoot = path.join(rootDir, 'public', 'images')
 
-// Load .env before importing payload.config (it reads env at module load).
 loadEnv({ path: path.join(rootDir, '.env') })
 
 const IMAGE_EXTENSIONS = new Set(['.webp', '.png', '.jpg', '.jpeg', '.gif', '.svg'])
 
-/** Turn `about/hero-desktop.webp` into a Payload-safe unique filename. */
 function seededFilename(relativePath: string): string {
   return relativePath.split(path.sep).join('--')
 }
 
 function altFromRelativePath(relativePath: string): string {
   const withoutExt = relativePath.replace(/\.[^.]+$/, '')
-  const label = withoutExt
-    .split(/[\\/]+/)
-    .filter(Boolean)
-    .join(' / ')
-    .replace(/[_%]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-
-  return label || relativePath
+  return (
+    withoutExt
+      .split(/[\\/]+/)
+      .filter(Boolean)
+      .join(' / ')
+      .replace(/[_%]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim() || relativePath
+  )
 }
 
 function mimeFromExt(ext: string): string {
@@ -75,63 +71,50 @@ async function collectImageFiles(dir: string): Promise<string[]> {
   return files.sort((a, b) => a.localeCompare(b))
 }
 
-async function mediaExists(
-  payload: { find: (args: Record<string, unknown>) => Promise<{ totalDocs: number }> },
-  filename: string,
-) {
-  const result = await payload.find({
-    collection: 'media',
-    where: {
-      filename: {
-        equals: filename,
-      },
-    },
-    limit: 1,
-    depth: 0,
-  })
-
-  return result.totalDocs > 0
-}
-
-async function seedMedia() {
+async function seed() {
   if (!process.env.PAYLOAD_SECRET) {
     throw new Error('Missing PAYLOAD_SECRET. Copy .env.example to .env before seeding.')
   }
-
   if (!existsSync(imagesRoot)) {
     throw new Error(`Images folder not found: ${imagesRoot}`)
   }
 
   const { getPayload } = await import('payload')
   const { default: config } = await import('../src/payload.config.ts')
+  const { publicImageToSeedFilename, siteContentSeed } = await import('../src/lib/cms/seed-data.ts')
 
   const payload = await getPayload({ config })
   const files = await collectImageFiles(imagesRoot)
+  const mediaByFilename = new Map<string, number | string>()
 
-  let created = 0
-  let skipped = 0
-  let failed = 0
+  let mediaCreated = 0
+  let mediaSkipped = 0
+  let mediaFailed = 0
 
-  console.log(`Found ${files.length} image(s) under public/images`)
+  console.log(`Seeding Media from ${files.length} file(s)…`)
 
   for (const filePath of files) {
     const relativePath = path.relative(imagesRoot, filePath)
     const filename = seededFilename(relativePath)
 
-    if (await mediaExists(payload, filename)) {
-      skipped += 1
-      console.log(`skip  ${relativePath}`)
+    const existing = await payload.find({
+      collection: 'media',
+      where: { filename: { equals: filename } },
+      limit: 1,
+      depth: 0,
+    })
+
+    if (existing.totalDocs > 0) {
+      mediaSkipped += 1
+      mediaByFilename.set(filename, existing.docs[0]!.id)
       continue
     }
 
     try {
       const [data, fileStat] = await Promise.all([readFile(filePath), stat(filePath)])
-
-      await payload.create({
+      const doc = await payload.create({
         collection: 'media',
-        data: {
-          alt: altFromRelativePath(relativePath),
-        },
+        data: { alt: altFromRelativePath(relativePath) },
         file: {
           data,
           mimetype: mimeFromExt(path.extname(filePath)),
@@ -140,30 +123,112 @@ async function seedMedia() {
         },
         overrideAccess: true,
       })
-      created += 1
-      console.log(`add   ${relativePath}`)
+      mediaByFilename.set(filename, doc.id)
+      mediaCreated += 1
+      console.log(`media add   ${relativePath}`)
     } catch (error) {
-      failed += 1
+      mediaFailed += 1
       const message = error instanceof Error ? error.message : String(error)
-      console.error(`fail  ${relativePath}: ${message}`)
+      console.error(`media fail  ${relativePath}: ${message}`)
     }
   }
 
-  console.log('')
-  console.log(`Seed complete. created=${created} skipped=${skipped} failed=${failed}`)
-  console.log('Open /admin → Media to review the uploaded library.')
-  console.log(
-    'Website copy still lives in code; the public site does not require this seed to look complete.',
-  )
-
-  if (failed > 0) {
-    process.exitCode = 1
+  // Fill map for any filenames still missing lookups from earlier skip path without id
+  if (mediaByFilename.size < files.length) {
+    const allMedia = await payload.find({
+      collection: 'media',
+      limit: 1000,
+      depth: 0,
+      pagination: false,
+    })
+    for (const doc of allMedia.docs) {
+      if (doc.filename) mediaByFilename.set(doc.filename, doc.id)
+    }
   }
+
+  const resolveMediaId = (relativePath?: string) => {
+    if (!relativePath) return undefined
+    return mediaByFilename.get(publicImageToSeedFilename(relativePath))
+  }
+
+  let contentCreated = 0
+  let contentUpdated = 0
+  let contentFailed = 0
+
+  console.log(`\nSeeding ${siteContentSeed.length} Site Content block(s)…`)
+
+  for (const entry of siteContentSeed) {
+    try {
+      const data = {
+        key: entry.key,
+        eyebrow: entry.eyebrow,
+        title: entry.title,
+        description: entry.description,
+        ctaLabel: entry.ctaLabel,
+        ctaHref: entry.ctaHref,
+        image: resolveMediaId(entry.image),
+        imageDesktop: resolveMediaId(entry.imageDesktop),
+        imageMobile: resolveMediaId(entry.imageMobile),
+      }
+
+      // Prefer seeded alt on linked media when provided
+      if (entry.alt && entry.image) {
+        const id = resolveMediaId(entry.image)
+        if (id) {
+          await payload.update({
+            collection: 'media',
+            id,
+            data: { alt: entry.alt },
+            overrideAccess: true,
+          })
+        }
+      }
+
+      const existing = await payload.find({
+        collection: 'site-content',
+        where: { key: { equals: entry.key } },
+        limit: 1,
+        depth: 0,
+      })
+
+      if (existing.totalDocs > 0) {
+        await payload.update({
+          collection: 'site-content',
+          id: existing.docs[0]!.id,
+          data,
+          overrideAccess: true,
+        })
+        contentUpdated += 1
+        console.log(`content upd  ${entry.key}`)
+      } else {
+        await payload.create({
+          collection: 'site-content',
+          data,
+          overrideAccess: true,
+        })
+        contentCreated += 1
+        console.log(`content add  ${entry.key}`)
+      }
+    } catch (error) {
+      contentFailed += 1
+      const message = error instanceof Error ? error.message : String(error)
+      console.error(`content fail ${entry.key}: ${message}`)
+    }
+  }
+
+  console.log('\nSeed complete.')
+  console.log(`Media: created=${mediaCreated} skipped=${mediaSkipped} failed=${mediaFailed}`)
+  console.log(
+    `Content: created=${contentCreated} updated=${contentUpdated} failed=${contentFailed}`,
+  )
+  console.log('Open /admin → Site Content / Media to review. Frontend reads these after seed.')
+
+  if (mediaFailed > 0 || contentFailed > 0) process.exitCode = 1
 
   await payload.db.destroy?.()
 }
 
-seedMedia().catch((error) => {
+seed().catch((error) => {
   console.error(error)
   process.exit(1)
 })

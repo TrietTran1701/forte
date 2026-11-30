@@ -1,26 +1,34 @@
 import React from 'react'
 
+import type { CmsBlock } from '@/lib/cms/types'
+
+const defaultTagline =
+  'Southeast Asia’s leading provider of autonomous drone-based security systems'
+
 export function SiteFooter({
   bodyClassName,
+  content,
   swapped = false,
 }: {
   bodyClassName: string
+  content?: CmsBlock
   swapped?: boolean
 }) {
+  const brandName = content?.title ?? 'Forte'
+  const tagline = content?.description ?? defaultTagline
+
   return (
     <footer className={`footer${swapped ? ' footer--swapped' : ''} ${bodyClassName}`}>
       <div className="footer__desktop">
         <div className="footer__identity">
           <img
-            alt="Forte"
+            alt={content?.image?.alt || brandName}
             className="footer__logo"
-            height={725}
-            src="/images/home/footer-logo.png"
-            width={2169}
+            height={content?.image?.height ?? 725}
+            src={content?.image?.url ?? '/images/home/footer-logo.png'}
+            width={content?.image?.width ?? 2169}
           />
-          <p className="footer__tagline">
-            Southeast Asia’s leading provider of autonomous drone-based security systems
-          </p>
+          <p className="footer__tagline">{tagline}</p>
         </div>
         <div className="footer__links">
           <div className="footer__links-column">
@@ -61,15 +69,13 @@ export function SiteFooter({
       <div className="footer__main">
         <div className="footer__brand">
           <img
-            alt="Forte"
+            alt={content?.imageMobile?.alt || brandName}
             className="footer__logo"
             height={36}
-            src="/images/footer-wordmark.png"
+            src={content?.imageMobile?.url ?? '/images/footer-wordmark.png'}
             width={108}
           />
-          <p className="footer__tagline">
-            Southeast Asia’s leading provider of autonomous drone-based security systems
-          </p>
+          <p className="footer__tagline">{tagline}</p>
         </div>
         <div className="footer__nav">
           <div className="footer__columns">

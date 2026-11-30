@@ -9,14 +9,14 @@ gsap.registerPlugin(useGSAP)
 const SLIDE_SECONDS = 0.6
 const DRAG_THRESHOLD = 48
 
-type SoftwareSlide = {
+export type SoftwareSlide = {
   src: string
   alt: string
   title: string
   description: string
 }
 
-const softwareSlides: SoftwareSlide[] = [
+const defaultSoftwareSlides: SoftwareSlide[] = [
   {
     src: '/images/product/software-1.png',
     alt: 'Forte fleet control dashboard coordinating drones across a site',
@@ -45,7 +45,13 @@ function Chevron({ direction }: { direction: 'left' | 'right' }) {
   )
 }
 
-export function SoftwareCarousel({ bodyClassName }: { bodyClassName: string }) {
+export function SoftwareCarousel({
+  bodyClassName,
+  slides: softwareSlides = defaultSoftwareSlides,
+}: {
+  bodyClassName: string
+  slides?: SoftwareSlide[]
+}) {
   const rootRef = useRef<HTMLDivElement>(null)
   const goToRef = useRef<(index: number) => void>(() => {})
   const [activeIndex, setActiveIndex] = useState(0)

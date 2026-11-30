@@ -13,14 +13,14 @@ const SLIDE_SECONDS = 0.5
 const DRAG_THRESHOLD = 48
 const INDICATOR_SCALE_START = 1 / 80
 
-type FeatureSlide = {
+export type FeatureSlide = {
   src: string
   alt: string
   title: string
   description: string
 }
 
-const featureSlides: FeatureSlide[] = [
+const defaultFeatureSlides: FeatureSlide[] = [
   {
     src: '/images/key-1.webp',
     alt: 'Drone fleet over a warehouse with live feed, patrol route, and fleet status',
@@ -41,9 +41,14 @@ const featureSlides: FeatureSlide[] = [
   },
 ]
 
-const renderedSlides = [...featureSlides, featureSlides[0]]
-
-export function CardCarousel({ bodyClassName }: { bodyClassName: string }) {
+export function CardCarousel({
+  bodyClassName,
+  slides: featureSlides = defaultFeatureSlides,
+}: {
+  bodyClassName: string
+  slides?: FeatureSlide[]
+}) {
+  const renderedSlides = [...featureSlides, featureSlides[0]]
   const rootRef = useRef<HTMLElement>(null)
   const goToRef = useRef<(index: number) => void>(() => {})
   const [activeIndex, setActiveIndex] = useState(0)

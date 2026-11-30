@@ -1,6 +1,14 @@
 import React from 'react'
 
-export function ApplicationContact({ bodyClassName }: { bodyClassName: string }) {
+import type { CmsBlock } from '@/lib/cms/types'
+
+export function ApplicationContact({
+  bodyClassName,
+  content,
+}: {
+  bodyClassName: string
+  content?: CmsBlock
+}) {
   return (
     <section aria-labelledby="application-contact-heading" className="app-contact" id="contact">
       <div className="app-contact__content">
@@ -16,19 +24,19 @@ export function ApplicationContact({ bodyClassName }: { bodyClassName: string })
             alt=""
             className="app-contact__mark app-contact__mark--desktop"
             height={2911}
-            src="/images/application/desktop-mark.png"
+            src={content?.imageDesktop?.url ?? '/images/application/desktop-mark.png'}
             width={2911}
           />
           <div className="app-contact__copy">
             <div className="app-contact__intro">
-              <p className={`app-contact__eyebrow ${bodyClassName}`}>Request a demo</p>
+              <p className={`app-contact__eyebrow ${bodyClassName}`}>{content?.eyebrow ?? 'Request a demo'}</p>
               <h2 className="app-contact__title" id="application-contact-heading">
-                Bring your mission to Forte
+                {content?.title ?? 'Bring your mission to Forte'}
               </h2>
             </div>
             <p className={`app-contact__body ${bodyClassName}`}>
-              Tell us about your site, operating environment, and team’s needs. Explore how
-              coordinated drone fleets could support your operations.
+              {content?.description ??
+                'Tell us about your site, operating environment, and team’s needs. Explore how coordinated drone fleets could support your operations.'}
             </p>
           </div>
         </div>
@@ -37,8 +45,8 @@ export function ApplicationContact({ bodyClassName }: { bodyClassName: string })
             <img alt="" className="contact__mail" height={20} src="/mail.svg" width={20} />
             <input aria-label="Work email address" placeholder="Work email address" type="email" />
           </label>
-          <a className="contact__submit" href="/contact">
-            Get a Demo
+          <a className="contact__submit" href={content?.ctaHref ?? '/contact'}>
+            {content?.ctaLabel ?? 'Get a Demo'}
           </a>
         </div>
       </div>

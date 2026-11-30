@@ -245,26 +245,33 @@ Kiểm tra:
 
 ---
 
-## Bước 7 — (Tuỳ chọn) Seed ảnh vào Payload Admin
+## Bước 7 — Seed ảnh + nội dung vào Payload Admin
 
-Chạy **sau khi** đã tạo tài khoản admin ở bước 6. Lệnh này đưa toàn bộ ảnh trong `public/images/` vào collection **Media**.
+Chạy **sau khi** đã tạo tài khoản admin ở bước 6. Lệnh này:
+
+1. Đưa ảnh từ `public/images/` vào collection **Media**
+2. Tạo các block nội dung trong collection **Site Content** (hero, section, card, footer…) và gắn ảnh tương ứng
+
+Sau khi seed, **website đọc nội dung từ Payload Admin**. Sửa chữ/ảnh trong `/admin` sẽ phản ánh lên trang public (không cần upload tay từng file để có bản baseline).
 
 ```bash
 cd /var/www/forte
 sudo -u www-data npm run seed
 sudo chown -R www-data:www-data /var/www/forte
+sudo systemctl restart forte
 ```
 
 Kết quả mong đợi:
 
-- Terminal in `Seed complete. created=… skipped=…`
-- Vào `https://forte.example.com/admin` → **Media** sẽ thấy danh sách ảnh
+- Terminal in `Seed complete` với Media + Content counters
+- Vào `https://forte.example.com/admin` → **Media** và **Site Content** đã có dữ liệu
+- Mở trang chủ / các trang con: nội dung khớp với seed
 
 Ghi chú:
 
-- Chạy lại vẫn an toàn: ảnh đã có (trùng tên file đã seed) sẽ được **bỏ qua**, không tạo bản trùng.
-- **Nội dung chữ** trên website vẫn nằm trong code; seed hiện tại chỉ nạp **ảnh** vào Media.
-- Không chạy seed cũng không sao — trang public vẫn hiển thị bình thường.
+- Chạy lại vẫn an toàn: Media trùng tên được bỏ qua; Site Content được **cập nhật theo key**.
+- Nếu chưa seed, frontend dùng bản fallback trong code để trang vẫn hiển thị.
+- Sau khi sửa trong Admin, refresh trang để thấy thay đổi (`force-dynamic`).
 
 ---
 
@@ -341,5 +348,5 @@ curl -I http://127.0.0.1:3000/admin
 5. Bật service `forte` bằng systemd  
 6. Cấu hình Nginx proxy tới cổng 3000  
 7. Vào `/admin` tạo tài khoản quản trị lần đầu  
-8. (Tuỳ chọn) `npm run seed` để nạp ảnh vào Media trong admin  
+8. `npm run seed` để nạp ảnh + nội dung vào Admin (website đọc từ CMS)  
 9. Bật HTTPS bằng Certbot  

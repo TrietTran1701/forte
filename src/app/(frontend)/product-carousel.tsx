@@ -24,14 +24,14 @@ const CAPTION_INSET = 41
  */
 const CAPTION_SCALE = CAPTION_INACTIVE.width / CAPTION_ACTIVE.width
 
-type ProductSlide = {
+export type ProductSlide = {
   src: string
   alt: string
   title: string
   description: string
 }
 
-const productSlides: ProductSlide[] = [
+const defaultProductSlides: ProductSlide[] = [
   {
     src: '/images/Product%201.png',
     alt: 'Forte dashboard coordinating a connected drone fleet',
@@ -59,7 +59,13 @@ function Chevron({ direction }: { direction: 'left' | 'right' }) {
   return <span aria-hidden="true" className={`product-carousel__chevron product-carousel__chevron--${direction}`} />
 }
 
-export function ProductCarousel({ bodyClassName }: { bodyClassName: string }) {
+export function ProductCarousel({
+  bodyClassName,
+  slides: productSlides = defaultProductSlides,
+}: {
+  bodyClassName: string
+  slides?: ProductSlide[]
+}) {
   const rootRef = useRef<HTMLDivElement>(null)
   const goToRef = useRef<(index: number) => void>(() => {})
   const [activeIndex, setActiveIndex] = useState(0)

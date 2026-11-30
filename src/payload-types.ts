@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     users: User;
     media: Media;
+    'site-content': SiteContent;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -78,6 +79,7 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    'site-content': SiteContentSelect<false> | SiteContentSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -165,6 +167,32 @@ export interface Media {
   focalY?: number | null;
 }
 /**
+ * Editable website copy and images. Each row is one block on the site (hero, card, footer, …).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-content".
+ */
+export interface SiteContent {
+  id: number;
+  /**
+   * Stable id used by the frontend, e.g. home.hero or products.software.1
+   */
+  key: string;
+  eyebrow?: string | null;
+  title?: string | null;
+  description?: string | null;
+  ctaLabel?: string | null;
+  ctaHref?: string | null;
+  /**
+   * Primary / mobile image when desktop+mobile are not split
+   */
+  image?: (number | null) | Media;
+  imageDesktop?: (number | null) | Media;
+  imageMobile?: (number | null) | Media;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -195,6 +223,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'site-content';
+        value: number | SiteContent;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -280,6 +312,23 @@ export interface MediaSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-content_select".
+ */
+export interface SiteContentSelect<T extends boolean = true> {
+  key?: T;
+  eyebrow?: T;
+  title?: T;
+  description?: T;
+  ctaLabel?: T;
+  ctaHref?: T;
+  image?: T;
+  imageDesktop?: T;
+  imageMobile?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

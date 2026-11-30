@@ -5,6 +5,9 @@ import { getSiteUrl, siteDescription, siteName, siteTitle } from '@/lib/site'
 
 import './styles.css'
 
+// Marketing copy is edited in the admin; render per request so changes show up without a rebuild.
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
   title: {

@@ -9,7 +9,7 @@ gsap.registerPlugin(useGSAP)
 const SLIDE_SECONDS = 0.6
 const DRAG_THRESHOLD = 48
 
-type CustomerSlide = {
+export type CustomerSlide = {
   src: string
   alt: string
   title: string
@@ -17,7 +17,7 @@ type CustomerSlide = {
   detail?: string
 }
 
-const customerSlides: CustomerSlide[] = [
+const defaultCustomerSlides: CustomerSlide[] = [
   {
     src: '/images/Customer%201.png',
     alt: 'Drone and cameras watching a gated residential street',
@@ -51,7 +51,13 @@ function Chevron({ direction }: { direction: 'left' | 'right' }) {
   )
 }
 
-export function CustomersCarousel({ bodyClassName }: { bodyClassName: string }) {
+export function CustomersCarousel({
+  bodyClassName,
+  slides: customerSlides = defaultCustomerSlides,
+}: {
+  bodyClassName: string
+  slides?: CustomerSlide[]
+}) {
   const rootRef = useRef<HTMLDivElement>(null)
   const goToRef = useRef<(index: number) => void>(() => {})
   const [activeIndex, setActiveIndex] = useState(0)

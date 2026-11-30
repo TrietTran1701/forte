@@ -4,22 +4,24 @@ import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import React, { useRef, useState } from 'react'
 
+import { withDefaults, type SectionContent } from './cms-content'
+
 gsap.registerPlugin(useGSAP)
 
 const SLIDE_SECONDS = 0.6
 const DRAG_THRESHOLD = 48
 
-type CustomerSlide = {
+export type ApplicationCustomerSlide = {
   src: string
   desktopSrc: string
-  desktopWidth: number
-  desktopHeight: number
+  desktopWidth?: number
+  desktopHeight?: number
   alt: string
   title: string
   description: string
 }
 
-const customerSlides: CustomerSlide[] = [
+const defaultCustomerSlides: ApplicationCustomerSlide[] = [
   {
     src: '/images/application/Mobile_Patrol%201.png',
     desktopSrc: '/images/application/desktop-industrial.png',
@@ -57,7 +59,23 @@ function Chevron({ direction }: { direction: 'left' | 'right' }) {
   )
 }
 
-export function ApplicationCustomers({ bodyClassName }: { bodyClassName: string }) {
+const defaultHeading: Required<SectionContent> = {
+  eyebrow: 'Automated Security & Patrols',
+  title: 'Extend your team’s reach across large sites',
+  description:
+    'Support security teams with drone fleets that work together on patrol missions. Collect aerial information to help teams understand conditions on site.',
+}
+
+export function ApplicationCustomers({
+  bodyClassName,
+  heading,
+  slides: customerSlides = defaultCustomerSlides,
+}: {
+  bodyClassName: string
+  heading?: SectionContent
+  slides?: ApplicationCustomerSlide[]
+}) {
+  const headingContent = withDefaults(defaultHeading, heading)
   const rootRef = useRef<HTMLDivElement>(null)
   const goToRef = useRef<(index: number) => void>(() => {})
   const [activeIndex, setActiveIndex] = useState(0)
@@ -183,15 +201,10 @@ export function ApplicationCustomers({ bodyClassName }: { bodyClassName: string 
     <section aria-label="Extend your team’s reach across large sites" className="ideal">
       <div className="ideal__copy">
         <div className="ideal__intro">
-          <p className={`ideal__eyebrow ${bodyClassName}`}>{`Automated Security & Patrols`}</p>
-          <h2 className="ideal__title">
-            Extend your team’s reach across large sites
-          </h2>
+          <p className={`ideal__eyebrow ${bodyClassName}`}>{headingContent.eyebrow}</p>
+          <h2 className="ideal__title">{headingContent.title}</h2>
         </div>
-        <p className={`ideal__body ${bodyClassName}`}>
-          Support security teams with drone fleets that work together on patrol missions. Collect
-          aerial information to help teams understand conditions on site.
-        </p>
+        <p className={`ideal__body ${bodyClassName}`}>{headingContent.description}</p>
       </div>
       <div
         aria-label="Ideal customers"
@@ -248,12 +261,9 @@ export function ApplicationCustomers({ bodyClassName }: { bodyClassName: string 
       </div>
       <div className="ideal__desktop">
         <div className="ideal__heading">
-          <p className={`ideal__pill ${bodyClassName}`}>{`Automated Security & Patrols`}</p>
-          <h2 className="ideal__desktop-title">Extend your team’s reach across large sites</h2>
-          <p className={`ideal__lead ${bodyClassName}`}>
-            Support security teams with drone fleets that work together on patrol missions. Collect
-            aerial information to help teams understand conditions on site.
-          </p>
+          <p className={`ideal__pill ${bodyClassName}`}>{headingContent.eyebrow}</p>
+          <h2 className="ideal__desktop-title">{headingContent.title}</h2>
+          <p className={`ideal__lead ${bodyClassName}`}>{headingContent.description}</p>
         </div>
         <div className="ideal__grid">
           {customerSlides.map((slide) => (
@@ -262,9 +272,9 @@ export function ApplicationCustomers({ bodyClassName }: { bodyClassName: string 
                 <img
                   alt={slide.alt}
                   className="ideal__photo"
-                  height={slide.desktopHeight}
+                  height={slide.desktopHeight ?? 1555}
                   src={slide.desktopSrc}
-                  width={slide.desktopWidth}
+                  width={slide.desktopWidth ?? 2040}
                 />
               </div>
               <div className={`ideal__card-copy ${bodyClassName}`}>

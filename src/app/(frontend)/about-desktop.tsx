@@ -4,6 +4,7 @@ import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import React, { useRef, useState } from 'react'
 
+import { Emphasized, withDefaults, type SectionContent } from './cms-content'
 import { EASE_INDICATOR } from './eases'
 
 gsap.registerPlugin(useGSAP)
@@ -11,19 +12,19 @@ gsap.registerPlugin(useGSAP)
 const PROGRESS_SECONDS = 2
 const INDICATOR_SCALE_START = 1 / 80
 
-type AboutSlide = {
+export type AboutSlide = {
   headingSrc: string
   extendedSrc: string
-  headingWidth: number
-  headingHeight: number
-  extendedWidth: number
-  extendedHeight: number
+  headingWidth?: number
+  headingHeight?: number
+  extendedWidth?: number
+  extendedHeight?: number
   alt: string
   title: string
   description: string
 }
 
-const aboutSlides: AboutSlide[] = [
+const defaultAboutSlides: AboutSlide[] = [
   {
     headingSrc: '/images/home/key-1-heading.webp',
     extendedSrc: '/images/home/key-1-extended.webp',
@@ -59,7 +60,30 @@ const aboutSlides: AboutSlide[] = [
   },
 ]
 
-export function AboutDesktop({ bodyClassName }: { bodyClassName: string }) {
+const defaultHeading: Required<SectionContent> = {
+  eyebrow: 'Key Benefits',
+  title: 'Intelligent control for autonomous operations.',
+  description:
+    'Forte combines intelligent mission control with autonomous drone fleets to help security teams see more, coordinate faster, and operate with greater control.',
+}
+
+const headingEmphasis = [
+  'mission control',
+  'autonomous drone fleets',
+  'coordinate faster',
+  'greater control',
+]
+
+export function AboutDesktop({
+  bodyClassName,
+  slides: aboutSlides = defaultAboutSlides,
+  heading,
+}: {
+  bodyClassName: string
+  slides?: AboutSlide[]
+  heading?: SectionContent
+}) {
+  const headingContent = withDefaults(defaultHeading, heading)
   const rootRef = useRef<HTMLDivElement>(null)
   const goToRef = useRef<(index: number) => void>(() => {})
   const [activeIndex, setActiveIndex] = useState(0)
@@ -200,15 +224,14 @@ export function AboutDesktop({ bodyClassName }: { bodyClassName: string }) {
   return (
     <div className="about__desktop">
       <div className="about__heading">
-        <p className={`about__pill ${bodyClassName}`}>Key Benefits</p>
-        <h2 className="about__title">
-          Intelligent control for autonomous operations.
-        </h2>
+        <p className={`about__pill ${bodyClassName}`}>{headingContent.eyebrow}</p>
+        <h2 className="about__title">{headingContent.title}</h2>
         <p className={`about__body ${bodyClassName}`}>
-          Forte combines intelligent <span className="about__emphasis">mission control</span> with{' '}
-          <span className="about__emphasis">autonomous drone fleets</span> to help security teams see
-          more, <span className="about__emphasis">coordinate faster</span>, and operate with{' '}
-          <span className="about__emphasis">greater control</span>.
+          <Emphasized
+            className="about__emphasis"
+            phrases={headingEmphasis}
+            text={headingContent.description}
+          />
         </p>
       </div>
       <div
@@ -232,18 +255,18 @@ export function AboutDesktop({ bodyClassName }: { bodyClassName: string }) {
                   className="about-cards__image about-cards__image--heading"
                   decoding="async"
                   draggable={false}
-                  height={slide.headingHeight}
+                  height={slide.headingHeight ?? 1296}
                   src={slide.headingSrc}
-                  width={slide.headingWidth}
+                  width={slide.headingWidth ?? 936}
                 />
                 <img
                   alt={isActive ? slide.alt : ''}
                   className="about-cards__image about-cards__image--extended"
                   decoding="async"
                   draggable={false}
-                  height={slide.extendedHeight}
+                  height={slide.extendedHeight ?? 1296}
                   src={slide.extendedSrc}
-                  width={slide.extendedWidth}
+                  width={slide.extendedWidth ?? 1836}
                 />
                 <div className="about-cards__caption">
                   <div aria-hidden="true" className="about-cards__caption-fill" />

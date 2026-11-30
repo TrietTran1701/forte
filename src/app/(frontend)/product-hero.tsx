@@ -1,21 +1,36 @@
 import React from 'react'
 
-export function ProductHero({ bodyClassName }: { bodyClassName: string }) {
+import type { CmsBlock } from '@/lib/cms/types'
+
+import { imageMimeType } from './cms-content'
+
+export function ProductHero({
+  bodyClassName,
+  content,
+}: {
+  bodyClassName: string
+  content?: CmsBlock
+}) {
+  const desktopSrc = content?.imageDesktop?.url ?? '/images/product/hero-desktop.webp'
+  const mobileSrc = content?.imageMobile?.url ?? '/images/product/hero-mobile.webp'
+  const desktopType = imageMimeType(desktopSrc)
+  const mobileType = imageMimeType(mobileSrc)
+
   return (
     <section className="hero product-hero">
       <link
         rel="preload"
         as="image"
-        href="/images/product/hero-desktop.webp"
-        type="image/webp"
+        href={desktopSrc}
+        type={desktopType}
         media="(min-width: 768px)"
         fetchPriority="high"
       />
       <link
         rel="preload"
         as="image"
-        href="/images/product/hero-mobile.webp"
-        type="image/webp"
+        href={mobileSrc}
+        type={mobileType}
         media="(max-width: 767px)"
         fetchPriority="high"
       />
@@ -23,30 +38,30 @@ export function ProductHero({ bodyClassName }: { bodyClassName: string }) {
         <picture>
           <source
             media="(min-width: 768px)"
-            srcSet="/images/product/hero-desktop.webp"
-            type="image/webp"
+            srcSet={desktopSrc}
+            type={desktopType}
           />
           <img
             alt=""
             className="product-hero__photo"
             fetchPriority="high"
             height={1844}
-            src="/images/product/hero-mobile.webp"
+            src={mobileSrc}
             width={853}
           />
         </picture>
       </div>
       <div className="hero__copy">
         <div className="hero__text product-hero__text">
-          <p className={`product-hero__eyebrow ${bodyClassName}`}>Products</p>
-          <h1>One mission. A coordinated fleet.</h1>
+          <p className={`product-hero__eyebrow ${bodyClassName}`}>{content?.eyebrow ?? 'Products'}</p>
+          <h1>{content?.title ?? 'One mission. A coordinated fleet.'}</h1>
           <p className={bodyClassName}>
-            Intelligent mission control, autonomous drones, and wireless charging. Designed to work
-            together.
+            {content?.description ??
+              'Intelligent mission control, autonomous drones, and wireless charging. Designed to work together.'}
           </p>
         </div>
-        <a className={`hero__cta ${bodyClassName}`} href="/contact">
-          Get a Demo
+        <a className={`hero__cta ${bodyClassName}`} href={content?.ctaHref ?? '/contact'}>
+          {content?.ctaLabel ?? 'Get a Demo'}
         </a>
       </div>
     </section>

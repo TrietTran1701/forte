@@ -1,6 +1,24 @@
 import React from 'react'
 
-const highlights = [
+import { Emphasized, withDefaults, type SectionContent } from './cms-content'
+
+export type TeamHighlight = {
+  src: string
+  desktopSrc: string
+  title: string
+  body: React.ReactNode
+}
+
+const defaultContent: Required<SectionContent> = {
+  eyebrow: 'Meet Our Team',
+  title: 'A multidisciplinary team with a shared mission.',
+  description:
+    'Forte is led by engineers, researchers, and operators with global experience in deep technology, systems engineering, and real-world deployment.',
+}
+
+const strongPhrases = ['University of Oxford', 'Fletcher School at Tufts University', 'KTH in Sweden']
+
+const defaultHighlights: TeamHighlight[] = [
   {
     src: '/images/about/Icon/Technology%20Icon.png',
     desktopSrc: '/images/about/desktop-icon-tech.png',
@@ -43,20 +61,27 @@ const highlights = [
   },
 ]
 
-export function AboutTeam({ bodyClassName }: { bodyClassName: string }) {
+export function AboutTeam({
+  bodyClassName,
+  content,
+  items: highlights = defaultHighlights,
+}: {
+  bodyClassName: string
+  content?: SectionContent
+  items?: TeamHighlight[]
+}) {
+  const section = withDefaults(defaultContent, content)
+  const renderBody = (body: React.ReactNode) =>
+    typeof body === 'string' ? <Emphasized as="strong" phrases={strongPhrases} text={body} /> : body
+
   return (
-    <section aria-label="A multidisciplinary team with a shared mission." className="team" id="about">
+    <section aria-label={section.title} className="team" id="about">
       <div className="team__copy">
         <div className="team__intro">
-          <p className={`team__eyebrow ${bodyClassName}`}>Meet Our Team</p>
-          <h2 className="team__title">
-            A multidisciplinary team with a shared mission.
-          </h2>
+          <p className={`team__eyebrow ${bodyClassName}`}>{section.eyebrow}</p>
+          <h2 className="team__title">{section.title}</h2>
         </div>
-        <p className={`team__body ${bodyClassName}`}>
-          Forte is led by engineers, researchers, and operators with global experience in deep
-          technology, systems engineering, and real-world deployment.
-        </p>
+        <p className={`team__body ${bodyClassName}`}>{section.description}</p>
       </div>
       <ul className="team__list">
         {highlights.map((item) => (
@@ -65,18 +90,15 @@ export function AboutTeam({ bodyClassName }: { bodyClassName: string }) {
               <img alt="" className="team__icon" height={48} src={item.src} width={48} />
               <h3 className={`team__label ${bodyClassName}`}>{item.title}</h3>
             </div>
-            <p className={`team__detail ${bodyClassName}`}>{item.body}</p>
+            <p className={`team__detail ${bodyClassName}`}>{renderBody(item.body)}</p>
           </li>
         ))}
       </ul>
       <div className="team__desktop">
         <div className="team__heading-block">
-          <p className={`team__pill ${bodyClassName}`}>Meet Our Team</p>
-          <h2 className="team__desktop-title">A multidisciplinary team with a shared mission.</h2>
-          <p className={`team__lead ${bodyClassName}`}>
-            Forte is led by engineers, researchers, and operators with global experience in deep
-            technology, systems engineering, and real-world deployment.
-          </p>
+          <p className={`team__pill ${bodyClassName}`}>{section.eyebrow}</p>
+          <h2 className="team__desktop-title">{section.title}</h2>
+          <p className={`team__lead ${bodyClassName}`}>{section.description}</p>
         </div>
         <ul className="team__features">
           {highlights.map((item) => (
@@ -91,7 +113,7 @@ export function AboutTeam({ bodyClassName }: { bodyClassName: string }) {
                 />
                 <h3 className={`team__feature-title ${bodyClassName}`}>{item.title}</h3>
               </div>
-              <p className={`team__feature-body ${bodyClassName}`}>{item.body}</p>
+              <p className={`team__feature-body ${bodyClassName}`}>{renderBody(item.body)}</p>
             </li>
           ))}
         </ul>
