@@ -14,12 +14,14 @@ Copy `.env.example` to `.env` and set at least `DATABASE_URL`, `PAYLOAD_SECRET`,
 - Website: [http://localhost:3000](http://localhost:3000)
 - Admin (Payload CMS): [http://localhost:3000/admin](http://localhost:3000/admin)
 
-To load baseline images + copy into Payload (Media + Site Content), then have the frontend read from the CMS:
+The landing page works **without** seeding — it falls back to built-in copy and `public/images`.
+
+When you want to manage content in Admin, seed baseline Media + Site Content:
 
 ```bash
 npm run seed
 ```
 
-Edit content later in `/admin` → **Site Content** / **Media**.
+After seeding, the frontend prefers CMS data. Edit later in `/admin` → **Site Content** / **Media**.
 
 Production deploy on Linux + Nginx: see [`doc/trien-khai-nginx-linux.md`](doc/trien-khai-nginx-linux.md).

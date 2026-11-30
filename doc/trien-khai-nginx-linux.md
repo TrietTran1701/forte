@@ -240,19 +240,23 @@ Kiểm tra:
 
 **Lần đầu vào `/admin`:** Payload sẽ yêu cầu tạo tài khoản quản trị. Tạo xong dùng tài khoản đó để đăng nhập.
 
-> Website công khai đã có đủ ảnh/nội dung từ mã nguồn — **không bắt buộc** seed để khách vào xem trang.  
-> Seed chỉ dùng khi bạn muốn thư viện **Media trong `/admin` đã có sẵn ảnh**, khỏi upload tay từng file.
+### Landing page khi chưa seed
+
+**Không bắt buộc chạy seed** để khách xem website.
+
+- Chưa seed: trang public vẫn hiện đủ ảnh + chữ từ **bản fallback trong code** (`public/images` + nội dung mặc định). Trải nghiệm landing bình thường.
+- Đã seed: website ưu tiên đọc từ Payload Admin. Khi đó sửa **Site Content** / **Media** trong `/admin` sẽ cập nhật trang public.
+
+Chỉ cần seed khi bạn muốn quản trị nội dung qua CMS (không upload/gõ tay lại toàn bộ baseline).
 
 ---
 
-## Bước 7 — Seed ảnh + nội dung vào Payload Admin
+## Bước 7 — (Tuỳ chọn) Seed ảnh + nội dung vào Payload Admin
 
-Chạy **sau khi** đã tạo tài khoản admin ở bước 6. Lệnh này:
+Chạy **sau khi** đã tạo tài khoản admin ở bước 6, **khi sẵn sàng dùng CMS**. Lệnh này:
 
 1. Đưa ảnh từ `public/images/` vào collection **Media**
 2. Tạo các block nội dung trong collection **Site Content** (hero, section, card, footer…) và gắn ảnh tương ứng
-
-Sau khi seed, **website đọc nội dung từ Payload Admin**. Sửa chữ/ảnh trong `/admin` sẽ phản ánh lên trang public (không cần upload tay từng file để có bản baseline).
 
 ```bash
 cd /var/www/forte
@@ -265,12 +269,12 @@ Kết quả mong đợi:
 
 - Terminal in `Seed complete` với Media + Content counters
 - Vào `https://forte.example.com/admin` → **Media** và **Site Content** đã có dữ liệu
-- Mở trang chủ / các trang con: nội dung khớp với seed
+- Mở trang chủ / các trang con: nội dung khớp với seed (đọc từ CMS)
 
 Ghi chú:
 
+- Bỏ qua bước này cũng được: landing vẫn chạy bình thường nhờ fallback trong code.
 - Chạy lại vẫn an toàn: Media trùng tên được bỏ qua; Site Content được **cập nhật theo key**.
-- Nếu chưa seed, frontend dùng bản fallback trong code để trang vẫn hiển thị.
 - Sau khi sửa trong Admin, refresh trang để thấy thay đổi (`force-dynamic`).
 
 ---
@@ -348,5 +352,5 @@ curl -I http://127.0.0.1:3000/admin
 5. Bật service `forte` bằng systemd  
 6. Cấu hình Nginx proxy tới cổng 3000  
 7. Vào `/admin` tạo tài khoản quản trị lần đầu  
-8. `npm run seed` để nạp ảnh + nội dung vào Admin (website đọc từ CMS)  
+8. (Tuỳ chọn) `npm run seed` khi muốn quản lý ảnh/nội dung qua CMS — **không seed thì landing vẫn xem bình thường**  
 9. Bật HTTPS bằng Certbot  
