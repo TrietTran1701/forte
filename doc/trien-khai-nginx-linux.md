@@ -240,9 +240,35 @@ Kiểm tra:
 
 **Lần đầu vào `/admin`:** Payload sẽ yêu cầu tạo tài khoản quản trị. Tạo xong dùng tài khoản đó để đăng nhập.
 
+> Website công khai đã có đủ ảnh/nội dung từ mã nguồn — **không bắt buộc** seed để khách vào xem trang.  
+> Seed chỉ dùng khi bạn muốn thư viện **Media trong `/admin` đã có sẵn ảnh**, khỏi upload tay từng file.
+
 ---
 
-## Bước 7 — Bật HTTPS (khuyến nghị)
+## Bước 7 — (Tuỳ chọn) Seed ảnh vào Payload Admin
+
+Chạy **sau khi** đã tạo tài khoản admin ở bước 6. Lệnh này đưa toàn bộ ảnh trong `public/images/` vào collection **Media**.
+
+```bash
+cd /var/www/forte
+sudo -u www-data npm run seed
+sudo chown -R www-data:www-data /var/www/forte
+```
+
+Kết quả mong đợi:
+
+- Terminal in `Seed complete. created=… skipped=…`
+- Vào `https://forte.example.com/admin` → **Media** sẽ thấy danh sách ảnh
+
+Ghi chú:
+
+- Chạy lại vẫn an toàn: ảnh đã có (trùng tên file đã seed) sẽ được **bỏ qua**, không tạo bản trùng.
+- **Nội dung chữ** trên website vẫn nằm trong code; seed hiện tại chỉ nạp **ảnh** vào Media.
+- Không chạy seed cũng không sao — trang public vẫn hiển thị bình thường.
+
+---
+
+## Bước 8 — Bật HTTPS (khuyến nghị)
 
 ```bash
 sudo apt install -y certbot python3-certbot-nginx
@@ -314,5 +340,6 @@ curl -I http://127.0.0.1:3000/admin
 4. `mkdir media` → `npm ci` → `npm run build`  
 5. Bật service `forte` bằng systemd  
 6. Cấu hình Nginx proxy tới cổng 3000  
-7. Bật HTTPS bằng Certbot  
-8. Vào `/admin` tạo tài khoản quản trị lần đầu  
+7. Vào `/admin` tạo tài khoản quản trị lần đầu  
+8. (Tuỳ chọn) `npm run seed` để nạp ảnh vào Media trong admin  
+9. Bật HTTPS bằng Certbot  
