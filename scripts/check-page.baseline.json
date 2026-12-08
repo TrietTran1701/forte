@@ -1,0 +1,20 @@
+{
+  "_about": "Problems that already existed when the check was introduced. check-page.mjs ignores these and fails only on new ones. Remove a line when you fix the problem.",
+  "known": [
+    "*|axe:color-contrast|.empty-stage__nav > li:nth-child(1) > a[href$=\"products\"]",
+    "*|axe:color-contrast|.empty-stage__nav > li:nth-child(2) > a[href$=\"applications\"]",
+    "*|axe:color-contrast|.footer__column:nth-child(1) > .footer__heading",
+    "*|axe:color-contrast|.footer__columns > .footer__column:nth-child(2) > .footer__heading",
+    "*|axe:color-contrast|.footer__legal",
+    "*|axe:color-contrast|.footer__links-column:nth-child(1) > .footer__links-heading",
+    "*|axe:color-contrast|.footer__links-column:nth-child(2) > .footer__links-heading",
+    "*|axe:color-contrast|.footer__links-column:nth-child(3) > .footer__links-heading",
+    "*|axe:color-contrast|.footer__nav > .footer__column > .footer__heading",
+    "*|axe:color-contrast|.ideal__eyebrow",
+    "*|axe:color-contrast|.ideal__pill",
+    "*|axe:color-contrast|li:nth-child(3) > a[href$=\"about-us\"]",
+    "*|focus-ring-missing|input|Work email address|",
+    "*|tap-target-under-24px|a<li<ul<div.empty-stage__panel-inner",
+    "*|tap-target-under-24px|button.card-carousel__indicator<div.card-carousel__indicators<section.card-carousel<section.about"
+  ]
+}
