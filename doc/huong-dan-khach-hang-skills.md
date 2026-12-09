@@ -1,48 +1,149 @@
-# Dùng Claude để thêm và sửa trang website · Using Claude to add and change pages
+# Hướng dẫn dùng Claude để thêm và chỉnh sửa trang website
 
-Tiếng Việt ở phần đầu, English ở phần sau.
+*Phần tiếng Việt ở bên dưới. English version ở phần tiếp theo.*
 
-## Claude làm được gì cho bạn
+## 1. Bạn có thể nhờ Claude làm những gì?
 
-Bạn nói bằng lời thường, ví dụ "thêm trang Tuyển dụng có ảnh đầu trang và 3 thẻ vị trí". Claude làm cả quy trình:
+Thay vì phải tự sửa code, bạn chỉ cần mô tả điều mình muốn bằng ngôn ngữ thông thường.
 
-1. Dựng trang đúng phong cách, màu sắc, chữ và hiệu ứng của các trang hiện có.
-2. Nạp chữ và ảnh của bạn vào trang quản trị.
-3. Kiểm tra trang trên điện thoại, máy tính bảng, máy tính, kiểm tra khả năng truy cập (chữ rõ, dùng được bằng bàn phím), và tự sửa lỗi.
-4. Hỏi bạn một câu cuối cùng: "Lưu thành phiên bản mới chưa?", rồi viết một hướng dẫn ngắn để đưa lên website.
+Ví dụ: *"Thêm trang Tuyển dụng, có một ảnh lớn ở đầu trang và 3 thẻ giới thiệu các vị trí đang tuyển."*
 
-Claude **không** tự đưa lên server. Bước đó là của bạn (xem "Sau khi Claude xong").
+Claude sẽ thực hiện các công việc sau:
 
-## Chuẩn bị máy (làm một lần)
+- **Tạo hoặc chỉnh sửa giao diện:** Làm trang mới theo phong cách của website hiện tại, từ màu sắc, font chữ đến cách bố trí và hiệu ứng.
+- **Cập nhật nội dung:** Đưa nội dung và hình ảnh bạn cung cấp vào trang quản trị (Admin).
+- **Kiểm tra giao diện:** Mở trang ở các kích thước màn hình khác nhau như điện thoại, máy tính bảng và máy tính để kiểm tra xem có bị lỗi hiển thị không.
+- **Kiểm tra khả năng sử dụng:** Đảm bảo chữ dễ đọc, các thành phần hiển thị hợp lý và website có thể sử dụng bằng bàn phím.
+- **Sửa lỗi và bàn giao:** Tự sửa những lỗi phát hiện được, sau đó hỏi bạn có muốn lưu lại thành một phiên bản mới không. Nếu bạn đồng ý, Claude sẽ tạo một thư mục chứa bản cập nhật và hướng dẫn đưa lên website thật.
 
-Cần cài: Node.js bản 20.18 trở lên, Git, và Claude Code. Sau đó:
+**Lưu ý:** Claude chỉ chuẩn bị bản cập nhật trên máy tính của bạn, không tự đưa thay đổi lên website đang hoạt động. Bạn cần thực hiện thêm bước cập nhật server sau khi Claude hoàn thành.
+
+## 2. Chuẩn bị máy tính (chỉ cần làm một lần)
+
+Trước khi sử dụng, máy tính cần cài đặt 3 công cụ:
+
+- **Node.js:** Phiên bản 20.18 trở lên.
+- **Git:** Dùng để tải và quản lý mã nguồn.
+- **Claude Code:** Công cụ cho phép Claude đọc và chỉnh sửa code trực tiếp trên máy tính.
+
+Sau khi cài đặt xong, mở Terminal và chạy lần lượt các lệnh sau:
+
 ```bash
 git clone <địa chỉ kho mã> forte
 cd forte
 npm install
 cp .env.example .env
-npm run seed          # chỉ lần đầu, trên máy của bạn
-npm run dev           # xem website tại http://localhost:3000
+npm run seed
+npm run dev
 ```
-Trang quản trị: `http://localhost:3000/admin` (lần đầu sẽ hỏi tạo tài khoản). Mở Claude Code trong thư mục `forte` bằng lệnh `claude`.
 
-## Cách nói chuyện với Claude
+Ý nghĩa của từng lệnh:
 
-- **Thêm trang mới:** "Thêm trang Tuyển dụng gồm ảnh đầu trang, danh sách 3 vị trí dạng thẻ có ảnh và phần liên hệ." Nếu có thiết kế Figma, gửi kèm đường dẫn.
-- **Sửa trang có sẵn:** "Thêm một câu mô tả dưới mỗi thẻ ở trang Products", "Làm carousel chậm hơn", "Đổi khoảng cách trên điện thoại".
-- **Ảnh:** bỏ vào thư mục `incoming/<tên-trang>/` (Claude tạo sẵn và chỉ cho bạn). Mỗi ảnh nên có bản cho điện thoại và bản cho máy tính; đặt tên có chữ "điện thoại" / "máy tính" (hoặc mobile / desktop) là đủ.
-- **Chỉ đổi chữ hoặc đổi ảnh trên trang có sẵn:** không cần Claude. Vào **Admin → Pages → (tên trang)**, sửa, bấm **Publish**. Nếu bạn nhờ Claude việc này, Claude sẽ chỉ bạn đúng chỗ để bấm.
+| Lệnh | Mục đích |
+|---|---|
+| `git clone ...` | Tải mã nguồn website về máy, lưu trong thư mục `forte`. |
+| `cd forte` | Đi vào thư mục chứa mã nguồn. |
+| `npm install` | Cài đặt các thư viện mà website cần để chạy. |
+| `cp .env.example .env` | Tạo file cấu hình môi trường từ file mẫu. |
+| `npm run seed` | Tạo dữ liệu ban đầu cho website (chỉ chạy lần đầu trên máy cá nhân). |
+| `npm run dev` | Khởi động website để xem và kiểm tra trên máy tính. |
 
-## Sau khi Claude xong
+Sau khi chạy `npm run dev`, bạn có thể truy cập:
 
-Claude cho bạn biết tên thư mục `release/<ngày>-<tên>/`. Mở file `HUONG-DAN.md` trong đó. File ghi rõ: thay đổi gì, có cần sao lưu không, lệnh riêng của bản này, và cần nhập nội dung gì trên trang admin của website thật. Làm theo cùng với `doc/cap-nhat-len-server.md` (quy trình chuẩn, có cả phần quay lại nếu có sự cố).
+- Website: http://localhost:3000
+- Trang quản trị: http://localhost:3000/admin
 
-## Điều cần nhớ
+Lần đầu vào trang quản trị, hệ thống sẽ hướng dẫn bạn tạo tài khoản.
 
-- Claude chỉ nói "xong" khi mọi kiểm tra đều đạt. Nếu có gì chưa kiểm tra được hoặc là nội dung tạm, Claude sẽ nói rõ.
-- **Không bao giờ** chạy `npm run seed` không có `--only <tên>` trên server: lệnh đó ghi đè nội dung đã sửa.
-- Ảnh và chữ bạn thêm trên máy của bạn **chưa** có trên website thật cho tới khi làm theo HUONG-DAN.
-- Có thắc mắc hay lỗi lạ: gửi nguyên nội dung thông báo cho người phát triển.
+**Để bắt đầu làm việc với Claude:** Mở một cửa sổ Terminal mới, đi vào thư mục `forte` và chạy:
+
+```bash
+claude
+```
+
+## 3. Cách yêu cầu Claude thực hiện công việc
+
+Bạn không cần biết code để giao việc cho Claude. Chỉ cần mô tả rõ kết quả mong muốn.
+
+**Trường hợp 1: Tạo trang mới**
+
+Ví dụ:
+
+> Thêm trang Tuyển dụng gồm một ảnh lớn ở đầu trang, danh sách 3 vị trí đang tuyển (mỗi vị trí hiển thị dạng thẻ có ảnh) và phần thông tin liên hệ ở cuối trang.
+
+Nếu đã có bản thiết kế trên Figma, hãy gửi thêm đường dẫn để Claude dựa vào đó triển khai giao diện.
+
+**Trường hợp 2: Chỉnh sửa trang hiện có**
+
+Ví dụ:
+
+- Thêm một câu mô tả ngắn bên dưới mỗi thẻ ở trang Products.
+- Làm cho hiệu ứng chuyển ảnh trong carousel chậm hơn.
+- Điều chỉnh khoảng cách giữa các thành phần khi xem trên điện thoại.
+
+Bạn nên mô tả cụ thể vị trí cần sửa và kết quả mong muốn để Claude dễ thực hiện đúng ý.
+
+**Trường hợp 3: Cung cấp hình ảnh cho trang**
+
+Nếu muốn sử dụng ảnh riêng, hãy đưa ảnh vào thư mục:
+
+```text
+incoming/<tên-trang>/
+```
+
+Claude sẽ tạo thư mục này và hướng dẫn bạn đặt ảnh vào đúng vị trí.
+
+Để ảnh hiển thị tốt trên mọi thiết bị, nên chuẩn bị mỗi ảnh thành 2 phiên bản:
+
+- Ảnh dành cho máy tính (desktop).
+- Ảnh dành cho điện thoại (mobile).
+
+Bạn có thể đặt tên file có chứa `desktop` hoặc `mobile` để dễ phân biệt.
+
+**Trường hợp 4: Chỉ thay chữ hoặc đổi ảnh trên trang có sẵn**
+
+Nếu bạn chỉ muốn sửa nội dung hoặc thay ảnh, không cần nhờ Claude can thiệp vào code.
+
+Thực hiện trực tiếp trên trang quản trị:
+
+1. Mở trang Admin.
+2. Chọn **Pages**.
+3. Chọn trang cần chỉnh sửa.
+4. Thay nội dung hoặc hình ảnh.
+5. Nhấn **Publish** để cập nhật.
+
+Nếu bạn chưa biết thao tác ở đâu, có thể hỏi Claude. Claude sẽ hướng dẫn bạn tìm đúng mục cần chỉnh sửa.
+
+## 4. Sau khi Claude hoàn thành
+
+Khi hoàn tất, Claude sẽ cung cấp tên thư mục chứa bản cập nhật, có dạng:
+
+```text
+release/<ngày>-<tên>/
+```
+
+Bạn cần mở file `HUONG-DAN.md` bên trong thư mục đó.
+
+Đây là tài liệu hướng dẫn đưa bản cập nhật lên website. Trong đó có các thông tin:
+
+- **Những gì đã thay đổi:** Các trang, giao diện hoặc chức năng được thêm mới hay chỉnh sửa.
+- **Có cần sao lưu không:** Những dữ liệu hoặc nội dung nào cần sao lưu trước khi cập nhật.
+- **Các lệnh cần chạy:** Những lệnh cần thiết để áp dụng bản cập nhật này.
+- **Nội dung cần cập nhật trên Admin:** Những hình ảnh hoặc nội dung cần nhập thêm trên trang quản trị của website thật.
+
+Khi đưa website lên server, hãy làm theo cả hai tài liệu:
+
+1. `release/<ngày>-<tên>/HUONG-DAN.md`: Hướng dẫn riêng cho bản cập nhật vừa tạo.
+2. `doc/cap-nhat-len-server.md`: Quy trình cập nhật website lên server, bao gồm cả cách khôi phục phiên bản trước nếu xảy ra lỗi.
+
+**Không nên bỏ qua hai tài liệu này hoặc tự chạy các lệnh cập nhật khi chưa hiểu chúng làm gì.**
+
+## 5. Một số lưu ý quan trọng
+
+- **Claude chỉ báo hoàn thành khi các bước kiểm tra đã đạt yêu cầu.** Nếu có phần nào chưa kiểm tra được hoặc vẫn đang dùng nội dung mẫu, Claude sẽ thông báo để bạn biết.
+- **Không chạy `npm run seed` trên server nếu không có tham số `--only <tên>`.** Lệnh seed không giới hạn có thể ghi đè nội dung đã được chỉnh sửa trên website thật.
+- **Thay đổi trên máy tính cá nhân chưa tự động xuất hiện trên website thật.** Bạn cần thực hiện quy trình cập nhật server theo hướng dẫn ở mục 4.
+- **Nếu gặp lỗi hoặc thông báo bất thường:** Hãy sao chép toàn bộ nội dung thông báo và gửi cho người phụ trách phát triển để được hỗ trợ.
 
 ---
 
