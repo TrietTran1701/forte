@@ -6,6 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import React, { useRef } from 'react'
 
 import { EASE_SCROLL } from './eases'
+import type { Entrance, PageEntrances } from './pages/types'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
@@ -63,7 +64,7 @@ export function HomeScroll() {
 }
 
 /** Same entrance as the home sections, for the pages below the home hero. */
-export function PageScroll() {
+export function PageScroll({ entrances }: { entrances?: PageEntrances }) {
   const markerRef = useRef<HTMLSpanElement>(null)
 
   useGSAP(
@@ -74,11 +75,11 @@ export function PageScroll() {
       const motion = gsap.matchMedia()
 
       motion.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
-        mountPages(stage, true)
+        mountPages(stage, true, entrances?.desktop ?? [])
       })
 
       motion.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => {
-        mountPages(stage, false)
+        mountPages(stage, false, entrances?.mobile ?? [])
       })
     },
     { scope: markerRef },
@@ -163,68 +164,7 @@ function mount(stage: Element, desktop: boolean) {
   })
 }
 
-type Entrance = {
-  trigger: string
-  box: string
-  lines: string[]
-  items?: string
-}
-
-function mountPages(stage: Element, desktop: boolean) {
-  const sections: Entrance[] = desktop
-    ? [
-        {
-          trigger: '.software',
-          box: '.software__heading',
-          lines: ['.software__pill', '.software__title', '.software__lead'],
-          items: '.software__row',
-        },
-        {
-          trigger: '.hardware',
-          box: '.hardware__heading',
-          lines: ['.hardware__pill', '.hardware__title', '.hardware__lead'],
-          items: '.hardware__tile',
-        },
-        {
-          trigger: '.ideal',
-          box: '.ideal__heading',
-          lines: ['.ideal__pill', '.ideal__desktop-title', '.ideal__lead'],
-          items: '.ideal__card',
-        },
-        {
-          trigger: '.response',
-          box: '.response__heading',
-          lines: ['.response__pill', '.response__desktop-title', '.response__desktop-body'],
-          items: '.response__benefit',
-        },
-      ]
-    : [
-        {
-          trigger: '.software',
-          box: '.product__copy',
-          lines: ['.product__eyebrow', '.product__title', '.product__body'],
-          items: '.software-carousel__card',
-        },
-        {
-          trigger: '.hardware',
-          box: '.product__copy',
-          lines: ['.product__eyebrow', '.product__title', '.product__body'],
-          items: '.hardware__card',
-        },
-        {
-          trigger: '.ideal',
-          box: '.ideal__copy',
-          lines: ['.ideal__eyebrow', '.ideal__title', '.ideal__body'],
-          items: '.ideal-carousel__card',
-        },
-        {
-          trigger: '.response',
-          box: '.response__copy',
-          lines: ['.response__eyebrow', '.response__title', '.response__body'],
-          items: '.response__item',
-        },
-      ]
-
+function mountPages(stage: Element, desktop: boolean, sections: Entrance[]) {
   const heading = desktop ? DESKTOP_HEADING_RISE : MOBILE_HEADING_RISE
   const itemY = (index: number) =>
     (desktop ? 480 : 160) + Math.min(index, 5) * (desktop ? 80 : 40)

@@ -16,28 +16,6 @@ type SoftwareSlide = {
   description: string
 }
 
-const softwareSlides: SoftwareSlide[] = [
-  {
-    src: '/images/product/software-1.png',
-    alt: 'Forte fleet control dashboard coordinating drones across a site',
-    title: 'Collaborative Fleet Control',
-    description: 'Coordinate drones to work together on shared tasks across a mission.',
-  },
-  {
-    src: '/images/product/software-2.png',
-    alt: 'Forte visual analysis of aerial imagery',
-    title: 'AI-Assisted Visual Analysis',
-    description:
-      'Use AI and computer vision to support the processing and interpretation of aerial imagery.',
-  },
-  {
-    src: '/images/product/software-3.png',
-    alt: 'Forte autonomy software extending lower-cost drones',
-    title: 'Autonomy for Accessible Robotics',
-    description:
-      'Expand what lower-cost drones can achieve through intelligent software and coordinated operation.',
-  },
-]
 
 function Chevron({ direction }: { direction: 'left' | 'right' }) {
   return (
@@ -45,7 +23,13 @@ function Chevron({ direction }: { direction: 'left' | 'right' }) {
   )
 }
 
-export function SoftwareCarousel({ bodyClassName }: { bodyClassName: string }) {
+export function SoftwareCarousel({
+  bodyClassName,
+  softwareSlides,
+}: {
+  bodyClassName: string
+  softwareSlides: SoftwareSlide[]
+}) {
   const rootRef = useRef<HTMLDivElement>(null)
   const goToRef = useRef<(index: number) => void>(() => {})
   const [activeIndex, setActiveIndex] = useState(0)

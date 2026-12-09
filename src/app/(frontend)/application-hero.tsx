@@ -1,12 +1,30 @@
 import React from 'react'
 
-export function ApplicationHero({ bodyClassName }: { bodyClassName: string }) {
+import type { CmsImage } from '@/lib/content/types'
+
+export function ApplicationHero({
+  bodyClassName,
+  eyebrow,
+  title,
+  body,
+  cta,
+  image,
+  desktopImage,
+}: {
+  bodyClassName: string
+  eyebrow: string
+  title: string
+  body: string
+  cta: string
+  image: CmsImage
+  desktopImage: CmsImage
+}) {
   return (
     <section className="hero application-hero">
       <link
         rel="preload"
         as="image"
-        href="/images/application/hero-desktop.webp"
+        href={desktopImage.src}
         type="image/webp"
         media="(min-width: 768px)"
         fetchPriority="high"
@@ -14,39 +32,32 @@ export function ApplicationHero({ bodyClassName }: { bodyClassName: string }) {
       <link
         rel="preload"
         as="image"
-        href="/images/application/hero-mobile.webp"
+        href={image.src}
         type="image/webp"
         media="(max-width: 767px)"
         fetchPriority="high"
       />
       <div className="application-hero__media">
         <picture>
-          <source
-            media="(min-width: 768px)"
-            srcSet="/images/application/hero-desktop.webp"
-            type="image/webp"
-          />
+          <source media="(min-width: 768px)" srcSet={desktopImage.src} type="image/webp" />
           <img
-            alt=""
+            alt={image.alt}
             className="application-hero__photo"
             fetchPriority="high"
-            height={812}
-            src="/images/application/hero-mobile.webp"
-            width={375}
+            height={image.height}
+            src={image.src}
+            width={image.width}
           />
         </picture>
       </div>
       <div className="hero__copy">
         <div className="hero__text application-hero__text">
-          <p className={`application-hero__eyebrow ${bodyClassName}`}>Applications</p>
-          <h1>Drone fleets for security and response.</h1>
-          <p className={bodyClassName}>
-            Forte combines collaborative drone autonomy with AI-assisted visual analysis to support
-            teams on the ground.
-          </p>
+          <p className={`application-hero__eyebrow ${bodyClassName}`}>{eyebrow}</p>
+          <h1>{title}</h1>
+          <p className={bodyClassName}>{body}</p>
         </div>
         <a className={`hero__cta ${bodyClassName}`} href="/contact">
-          Get a Demo
+          {cta}
         </a>
       </div>
     </section>

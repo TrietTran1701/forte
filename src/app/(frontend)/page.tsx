@@ -1,9 +1,13 @@
 import React from 'react'
 
-import { getSiteUrl, siteDescription, siteHeadline, siteName, siteTitle } from '@/lib/site'
+import { getHomeContent, getSiteContent } from '@/lib/content/load'
+import { getSiteUrl } from '@/lib/site'
 
 import { AboutDesktop } from './about-desktop'
 import { CardCarousel } from './card-carousel'
+import { DemoFields } from './demo-fields'
+import { Emphasis } from './emphasis'
+import { footerContent, SiteFooter } from './site-footer'
 import { HeroFit } from './hero-fit'
 import { HomeScroll } from './home-scroll'
 import { CustomersCarousel } from './customers-carousel'
@@ -11,49 +15,47 @@ import { CustomersDesktop } from './customers-desktop'
 import { bodyFont, displayFont } from './fonts'
 import { ProductCarousel } from './product-carousel'
 import { ProductDesktop } from './product-desktop'
-import { SiteFooter } from './site-footer'
 import { SiteHeader } from './site-header'
 import { SiteLogo } from './site-logo'
-import { sitePages } from './site-nav'
+import { inDesktopNav } from './site-nav'
 import './styles.css'
 
-const desktopNav = sitePages.filter((page) => page.slug !== 'contact' && page.slug !== 'technology')
-const heroDescription = siteDescription.split(/(?<=delivering )/)
+export default async function HomePage() {
+  const [site, home] = await Promise.all([getSiteContent(), getHomeContent()])
+  const desktopNav = site.nav.filter((page) => inDesktopNav(page.slug))
+  const siteUrl = getSiteUrl()
 
-const siteUrl = getSiteUrl()
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': `${siteUrl}/#organization`,
+        name: site.name,
+        url: siteUrl,
+        logo: `${siteUrl}/logo.svg`,
+        description: site.description,
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${siteUrl}/#website`,
+        name: site.name,
+        url: siteUrl,
+        description: site.description,
+        publisher: { '@id': `${siteUrl}/#organization` },
+      },
+      {
+        '@type': 'WebPage',
+        '@id': `${siteUrl}/#webpage`,
+        url: siteUrl,
+        name: site.title,
+        description: site.description,
+        isPartOf: { '@id': `${siteUrl}/#website` },
+        about: { '@id': `${siteUrl}/#organization` },
+      },
+    ],
+  }
 
-const structuredData = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'Organization',
-      '@id': `${siteUrl}/#organization`,
-      name: siteName,
-      url: siteUrl,
-      logo: `${siteUrl}/logo.svg`,
-      description: siteDescription,
-    },
-    {
-      '@type': 'WebSite',
-      '@id': `${siteUrl}/#website`,
-      name: siteName,
-      url: siteUrl,
-      description: siteDescription,
-      publisher: { '@id': `${siteUrl}/#organization` },
-    },
-    {
-      '@type': 'WebPage',
-      '@id': `${siteUrl}/#webpage`,
-      url: siteUrl,
-      name: siteTitle,
-      description: siteDescription,
-      isPartOf: { '@id': `${siteUrl}/#website` },
-      about: { '@id': `${siteUrl}/#organization` },
-    },
-  ],
-}
-
-export default function HomePage() {
   return (
     <div className={`empty-stage empty-stage--home ${displayFont.className}`}>
       <script
@@ -62,7 +64,7 @@ export default function HomePage() {
       />
       <HomeScroll />
       <SiteHeader bodyClassName={bodyFont.className} compactActions="past-hero">
-        <SiteLogo />
+        <SiteLogo logo={site.logo} logoLight={site.logoLight} name={site.name} />
         <div className="empty-stage__actions">
           <nav aria-label="Primary" className={bodyFont.className}>
             <ul className="empty-stage__nav">
@@ -74,7 +76,7 @@ export default function HomePage() {
             </ul>
           </nav>
           <a className={`empty-stage__contact ${bodyFont.className}`} href="/contact">
-            Contact Us
+            {site.contactLabel}
           </a>
         </div>
       </SiteHeader>
@@ -83,7 +85,7 @@ export default function HomePage() {
         <link
           rel="preload"
           as="image"
-          href="/images/home-hero-desktop.webp"
+          href={home.heroDesktopImage.src}
           type="image/webp"
           media="(min-width: 768px)"
           fetchPriority="high"
@@ -91,144 +93,183 @@ export default function HomePage() {
         <link
           rel="preload"
           as="image"
-          href="/images/home-hero-mobile.webp"
+          href={home.heroImage.src}
           type="image/webp"
           media="(max-width: 767px)"
           fetchPriority="high"
         />
         <div className="home-hero__media">
           <picture>
-            <source
-              media="(min-width: 768px)"
-              srcSet="/images/home-hero-desktop.webp"
-              type="image/webp"
-            />
+            <source media="(min-width: 768px)" srcSet={home.heroDesktopImage.src} type="image/webp" />
             <img
-              alt=""
+              alt={home.heroImage.alt}
               className="hero__image"
               fetchPriority="high"
-              height={812}
-              src="/images/home-hero-mobile.webp"
-              width={375}
+              height={home.heroImage.height}
+              src={home.heroImage.src}
+              width={home.heroImage.width}
             />
           </picture>
           <div aria-hidden="true" className="home-hero__veil" />
         </div>
         <div className="hero__copy">
           <div className="hero__text">
-            <h1>{siteHeadline}</h1>
+            <h1>{home.heroHeadline}</h1>
             <p className={bodyFont.className}>
-              {heroDescription[0]}
+              {home.heroLine1}
               <br className="home-hero__break" />
-              {heroDescription[1]}
+              {home.heroLine2}
             </p>
           </div>
           <a className={`hero__cta ${bodyFont.className}`} href="/contact">
-            Get a Demo
+            {home.heroCta}
           </a>
         </div>
       </section>
       <section aria-labelledby="about-heading" className="about">
-        <AboutDesktop bodyClassName={bodyFont.className} />
+        <AboutDesktop
+          aboutSlides={home.aboutSlides.map((slide) => ({
+            headingSrc: slide.headingImage.src,
+            extendedSrc: slide.extendedImage.src,
+            headingWidth: slide.headingImage.width,
+            headingHeight: slide.headingImage.height,
+            extendedWidth: slide.extendedImage.width,
+            extendedHeight: slide.extendedImage.height,
+            alt: slide.headingImage.alt,
+            title: slide.title,
+            description: slide.description,
+          }))}
+          body={home.aboutBody}
+          bodyClassName={bodyFont.className}
+          eyebrow={home.aboutEyebrow}
+          title={home.aboutTitle}
+        />
         <div className="about__copy">
           <div className="about__intro">
-            <p className={`about__eyebrow ${bodyFont.className}`}>Key Benefits</p>
+            <p className={`about__eyebrow ${bodyFont.className}`}>{home.aboutEyebrow}</p>
             <h2 className="about__title" id="about-heading">
-              Intelligent control for autonomous operations.
+              {home.aboutTitle}
             </h2>
           </div>
           <p className={`about__body ${bodyFont.className}`}>
-            Forte combines intelligent <span className="about__emphasis">mission control</span> with{' '}
-            <span className="about__emphasis">autonomous drone fleets</span> to help security teams
-            see more, <span className="about__emphasis">coordinate faster</span>, and operate with{' '}
-            <span className="about__emphasis">greater control</span>.
+            <Emphasis className="about__emphasis" text={home.aboutBody} />
           </p>
         </div>
-        <CardCarousel bodyClassName={bodyFont.className} />
+        <CardCarousel
+          bodyClassName={bodyFont.className}
+          featureSlides={home.aboutSlides.map((slide) => ({
+            src: slide.image.src,
+            alt: slide.image.alt,
+            title: slide.title,
+            description: slide.description,
+          }))}
+        />
       </section>
       <section aria-labelledby="product-heading" className="product">
-        <ProductDesktop bodyClassName={bodyFont.className} />
+        <ProductDesktop
+          body={home.productDesktopBody}
+          bodyClassName={bodyFont.className}
+          eyebrow={home.productEyebrow}
+          productSlides={home.productSlides.map((slide) => ({
+            src: slide.desktopImage.src,
+            alt: slide.desktopImage.alt,
+            title: slide.desktopTitle,
+            description: slide.desktopDescription,
+          }))}
+          title={home.productTitle}
+        />
         <div className="product__copy">
           <div className="product__intro">
-            <p className={`product__eyebrow ${bodyFont.className}`}>Industry solutions</p>
+            <p className={`product__eyebrow ${bodyFont.className}`}>{home.productEyebrow}</p>
             <h2 className="product__title" id="product-heading">
-              One mission. Multiple drones. AI-assisted control.
+              {home.productTitle}
             </h2>
           </div>
           <p className={`product__body ${bodyFont.className}`}>
-            Forte brings intelligent{' '}
-            <span className="product__emphasis">surveillance software and autonomous</span> drones
-            together in one platform, enabling teams to coordinate{' '}
-            <span className="product__emphasis">multi-drone missions</span>, monitor complex sites,
-            and respond faster with{' '}
-            <span className="product__emphasis">AI-supported analysis.</span>
+            <Emphasis className="product__emphasis" text={home.productBody} />
           </p>
         </div>
-        <ProductCarousel bodyClassName={bodyFont.className} />
+        <ProductCarousel
+          bodyClassName={bodyFont.className}
+          productSlides={home.productSlides.map((slide) => ({
+            src: slide.image.src,
+            alt: slide.image.alt,
+            title: slide.title,
+            description: slide.description,
+          }))}
+        />
       </section>
       <section aria-labelledby="customers-heading" className="customers">
-        <CustomersDesktop bodyClassName={bodyFont.className} />
+        <CustomersDesktop
+          body={home.customersDesktopBody}
+          bodyClassName={bodyFont.className}
+          customerCards={home.customerSlides.map((slide) => ({
+            src: slide.desktopImage.src,
+            width: slide.desktopImage.width,
+            height: slide.desktopImage.height,
+            alt: slide.desktopImage.alt,
+            title: slide.title,
+            description: slide.desktopDescription,
+          }))}
+          eyebrow={home.customersEyebrow}
+          title={home.customersTitle}
+        />
         <div className="customers__copy">
           <div className="customers__intro">
-            <p className={`customers__eyebrow ${bodyFont.className}`}>Who we serve</p>
+            <p className={`customers__eyebrow ${bodyFont.className}`}>{home.customersEyebrow}</p>
             <h2 className="customers__title" id="customers-heading">
-              One platform. Different needs.
+              {home.customersTitle}
             </h2>
           </div>
           <p className={`customers__body ${bodyFont.className}`}>
-            Forte adapts to <span className="customers__emphasis">every environment</span>, making
-            security smarter, faster, and more efficient.
+            <Emphasis className="customers__emphasis" text={home.customersBody} />
           </p>
         </div>
-        <CustomersCarousel bodyClassName={bodyFont.className} />
+        <CustomersCarousel
+          bodyClassName={bodyFont.className}
+          customerSlides={home.customerSlides.map((slide) => ({
+            src: slide.image.src,
+            alt: slide.image.alt,
+            title: slide.title,
+            description: slide.description,
+            detail: slide.detail,
+          }))}
+        />
       </section>
       <section aria-labelledby="contact-heading" className="contact" id="contact">
         <img
-          alt=""
+          alt={home.contactDesktopImage.alt}
           className="contact__photo"
-          height={941}
-          src="/images/home/contact-desktop.png"
-          width={1672}
+          height={home.contactDesktopImage.height}
+          src={home.contactDesktopImage.src}
+          width={home.contactDesktopImage.width}
         />
         <img
-          alt=""
+          alt={home.contactImage.alt}
           className="contact__image"
-          height={1672}
-          src="/images/contact.png"
-          width={941}
+          height={home.contactImage.height}
+          src={home.contactImage.src}
+          width={home.contactImage.width}
         />
         <div aria-hidden="true" className="contact__shade" />
         <div className="contact__content">
           <div className="contact__copy">
             <div className="contact__intro">
-              <p className={`contact__eyebrow ${bodyFont.className}`}>Request a demo</p>
+              <p className={`contact__eyebrow ${bodyFont.className}`}>{home.contactEyebrow}</p>
               <h2 className="contact__title" id="contact-heading">
-                See Forte in action
+                {home.contactTitle}
               </h2>
             </div>
             <ul className={`contact__benefits ${bodyFont.className}`}>
-              <li>24/7 autonomous monitoring</li>
-              <li>Real-time alerts & visibility</li>
-              <li>Scalable site protection</li>
-              <li>Expert support</li>
+              {site.demo.benefits.map((benefit) => (
+                <li key={benefit}>{benefit}</li>
+              ))}
             </ul>
           </div>
-          <div className={`contact__form ${bodyFont.className}`}>
-            <label className="contact__field">
-              <img alt="" className="contact__mail" height={20} src="/mail.svg" width={20} />
-              <input
-                aria-label="Work email address"
-                placeholder="Work email address"
-                type="email"
-              />
-            </label>
-            <a className="contact__submit" href="/contact">
-              Get a Demo
-            </a>
-          </div>
+          <DemoFields bodyClassName={bodyFont.className} demo={site.demo} />
         </div>
       </section>
-      <SiteFooter bodyClassName={bodyFont.className} />
+      <SiteFooter bodyClassName={bodyFont.className} {...footerContent(site)} />
     </div>
   )
 }

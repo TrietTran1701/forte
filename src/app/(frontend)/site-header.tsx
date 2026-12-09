@@ -5,7 +5,7 @@ import gsap from 'gsap'
 import React, { useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 
-import { sitePages } from './site-nav'
+import { inMobileMenu, sitePages } from './site-nav'
 
 gsap.registerPlugin(useGSAP)
 
@@ -360,7 +360,7 @@ export function SiteHeader({
           <div className={`empty-stage__panel-inner ${bodyClassName}`}>
             <ul>
               {sitePages
-                .filter((page) => page.slug !== 'technology')
+                .filter((page) => inMobileMenu(page.slug))
                 .map((page) => (
                   <li key={page.slug}>
                     <a href={`/${page.slug}`}>{page.label}</a>

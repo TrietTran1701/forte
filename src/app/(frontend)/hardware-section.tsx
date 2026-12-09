@@ -1,60 +1,51 @@
 import React from 'react'
 
-const hardwareDesktop = [
-  {
-    src: '/images/product/hardware-desktop-1.png',
-    alt: 'Autonomous drones parked on a wet landing surface at sunset',
-    width: 1507,
-    height: 1044,
-    title: 'Native Autonomous Drones',
-    description: 'Fleets purpose-built for seamless software integration.',
-    crop: 'hardware__photo--drones',
-  },
-  {
-    src: '/images/product/hardware-desktop-2.png',
-    alt: 'A drone resting on a circular landing pad',
-    width: 1578,
-    height: 997,
-    title: 'Next-Gen Landing Pads',
-    description: 'Ultra-light design with automated, rapid wireless charging.',
-    crop: 'hardware__photo--pads',
-  },
-]
+const crops = ['hardware__photo--drones', 'hardware__photo--pads']
 
-const hardwareCards = [
-  {
-    src: '/images/product/hardware-1.png',
-    alt: 'Autonomous drones parked on a wet landing surface at sunset',
-    width: 1507,
-    height: 1044,
-    label: 'Native Autonomous Drones.',
-    description: 'Fleets purpose-built for seamless software integration.',
-  },
-  {
-    src: '/images/product/hardware-2.png',
-    alt: 'A drone resting on a circular landing pad',
-    width: 1578,
-    height: 997,
-    label: 'Native Autonomous Drones.',
-    description: 'Fleets purpose-built for seamless software integration.',
-    framed: true,
-  },
-]
+type HardwareCard = {
+  src: string
+  alt: string
+  width: number
+  height: number
+  label: string
+  description: string
+  framed?: boolean
+}
 
-export function HardwareSection({ bodyClassName }: { bodyClassName: string }) {
+type HardwareDesktopCard = {
+  src: string
+  alt: string
+  width: number
+  height: number
+  title: string
+  description: string
+}
+
+export function HardwareSection({
+  bodyClassName,
+  eyebrow,
+  title,
+  body,
+  hardwareCards,
+  hardwareDesktop,
+}: {
+  bodyClassName: string
+  eyebrow: string
+  title: string
+  body: string
+  hardwareCards: HardwareCard[]
+  hardwareDesktop: HardwareDesktopCard[]
+}) {
   return (
     <section aria-labelledby="hardware-heading" className="product hardware">
       <div className="product__copy">
         <div className="product__intro">
-          <p className={`product__eyebrow ${bodyClassName}`}>Integrated Hardware</p>
+          <p className={`product__eyebrow ${bodyClassName}`}>{eyebrow}</p>
           <h2 className="product__title" id="hardware-heading">
-            Built to work together, from flight to charging
+            {title}
           </h2>
         </div>
-        <p className={`product__body ${bodyClassName}`}>
-          Purpose-built drones and lightweight landing pads support the mission control software as
-          part of a connected operational system.
-        </p>
+        <p className={`product__body ${bodyClassName}`}>{body}</p>
       </div>
       <div className="hardware__list">
         {hardwareCards.map((card) => (
@@ -76,19 +67,16 @@ export function HardwareSection({ bodyClassName }: { bodyClassName: string }) {
       </div>
       <div className="hardware__desktop">
         <div className="hardware__heading">
-          <p className={`hardware__pill ${bodyClassName}`}>Integrated Hardware</p>
-          <h2 className="hardware__title">Built to work together, from flight to charging</h2>
-          <p className={`hardware__lead ${bodyClassName}`}>
-            Purpose-built drones and lightweight landing pads support the mission control software as
-            part of a connected operational system.
-          </p>
+          <p className={`hardware__pill ${bodyClassName}`}>{eyebrow}</p>
+          <h2 className="hardware__title">{title}</h2>
+          <p className={`hardware__lead ${bodyClassName}`}>{body}</p>
         </div>
         <div className="hardware__grid">
-          {hardwareDesktop.map((card) => (
+          {hardwareDesktop.map((card, index) => (
             <article className="hardware__tile" key={card.src}>
               <img
                 alt={card.alt}
-                className={`hardware__photo ${card.crop}`}
+                className={`hardware__photo ${crops[index] || ''}`}
                 height={card.height}
                 src={card.src}
                 width={card.width}

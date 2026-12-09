@@ -1,139 +1,127 @@
 import React from 'react'
 
+import type { CmsImage, NavLink, SiteContent } from '@/lib/content/types'
+
+export function footerContent(site: SiteContent) {
+  return {
+    tagline: site.footerTagline,
+    logo: site.footerLogo,
+    desktopLogo: site.footerLogoDesktop,
+    legal: site.footerLegal,
+    overviewHeading: site.overviewHeading,
+    overviewLinks: site.overviewLinks,
+    companyHeading: site.companyHeading,
+    companyLinks: site.companyLinks,
+    socialHeading: site.socialHeading,
+    socialLinks: site.socialLinks,
+  }
+}
+
 export function SiteFooter({
   bodyClassName,
   swapped = false,
+  tagline,
+  logo,
+  desktopLogo,
+  legal,
+  overviewHeading,
+  overviewLinks,
+  companyHeading,
+  companyLinks,
+  socialHeading,
+  socialLinks,
 }: {
   bodyClassName: string
   swapped?: boolean
+  tagline: string
+  logo: CmsImage
+  desktopLogo: CmsImage
+  legal: string
+  overviewHeading: string
+  overviewLinks: NavLink[]
+  companyHeading: string
+  companyLinks: NavLink[]
+  socialHeading: string
+  socialLinks: NavLink[]
 }) {
+  const icons = ['/linkedin.svg', '/facebook.svg']
+
   return (
     <footer className={`footer${swapped ? ' footer--swapped' : ''} ${bodyClassName}`}>
       <div className="footer__desktop">
         <div className="footer__identity">
           <img
-            alt="Forte"
+            alt={desktopLogo.alt}
             className="footer__logo"
-            height={725}
-            src="/images/home/footer-logo.png"
-            width={2169}
+            height={desktopLogo.height}
+            src={desktopLogo.src}
+            width={desktopLogo.width}
           />
-          <p className="footer__tagline">
-            Southeast Asia’s leading provider of autonomous drone-based security systems
-          </p>
+          <p className="footer__tagline">{tagline}</p>
         </div>
         <div className="footer__links">
-          <div className="footer__links-column">
-            <p className="footer__links-heading">Overview</p>
-            <ul className="footer__links-list">
-              <li>
-                <a href="/products">Products</a>
-              </li>
-              <li>
-                <a href="/applications">Applications</a>
-              </li>
-            </ul>
-          </div>
-          <div className="footer__links-column">
-            <p className="footer__links-heading">Company</p>
-            <ul className="footer__links-list">
-              <li>
-                <a href="/about-us">About us</a>
-              </li>
-              <li>
-                <a href="/contact">Contact</a>
-              </li>
-            </ul>
-          </div>
-          <div className="footer__links-column">
-            <p className="footer__links-heading">Social</p>
-            <ul className="footer__links-list">
-              <li>
-                <a href="#linkedin">LinkedIn</a>
-              </li>
-              <li>
-                <a href="#facebook">Facebook</a>
-              </li>
-            </ul>
-          </div>
+          <FooterColumn heading={overviewHeading} links={overviewLinks} />
+          <FooterColumn heading={companyHeading} links={companyLinks} />
+          <FooterColumn heading={socialHeading} links={socialLinks} />
         </div>
       </div>
       <div className="footer__main">
         <div className="footer__brand">
-          <img
-            alt="Forte"
-            className="footer__logo"
-            height={36}
-            src="/images/footer-wordmark.png"
-            width={108}
-          />
-          <p className="footer__tagline">
-            Southeast Asia’s leading provider of autonomous drone-based security systems
-          </p>
+          <img alt={logo.alt} className="footer__logo" height={logo.height} src={logo.src} width={logo.width} />
+          <p className="footer__tagline">{tagline}</p>
         </div>
         <div className="footer__nav">
           <div className="footer__columns">
-            <div className="footer__column">
-              <p className="footer__heading">Overview</p>
-              <ul className="footer__list">
-                <li className="footer__item">
-                  <a className="footer__link" href="/products">
-                    Products
-                  </a>
-                </li>
-                <li className="footer__item">
-                  <a className="footer__link" href="/applications">
-                    Applications
-                  </a>
-                </li>
-              </ul>
-            </div>
-            <div className="footer__column">
-              <p className="footer__heading">Company</p>
-              <ul className="footer__list">
-                <li className="footer__item">
-                  <a className="footer__link" href="/about-us">
-                    About us
-                  </a>
-                </li>
-                <li className="footer__item">
-                  <a className="footer__link" href="/contact">
-                    Contact
-                  </a>
-                </li>
-              </ul>
-            </div>
+            <MobileColumn heading={overviewHeading} links={overviewLinks} />
+            <MobileColumn heading={companyHeading} links={companyLinks} />
           </div>
-          <div className="footer__column">
-            <p className="footer__heading">Social</p>
-            <ul className="footer__list">
-              <li className="footer__item">
-                <a className="footer__link" href="#linkedin">
-                  LinkedIn
-                </a>
-              </li>
-              <li className="footer__item">
-                <a className="footer__link" href="#facebook">
-                  Facebook
-                </a>
-              </li>
-            </ul>
-          </div>
+          <MobileColumn heading={socialHeading} links={socialLinks} />
         </div>
       </div>
       <div className="footer__bar">
         <div className="footer__bar-inner">
           <div className="footer__social">
-            <a aria-label="LinkedIn" className="footer__icon-link" href="#linkedin">
-              <img alt="" className="footer__icon" height={24} src="/linkedin.svg" width={24} />
-            </a>
-            <a aria-label="Facebook" className="footer__icon-link" href="#facebook">
-              <img alt="" className="footer__icon" height={24} src="/facebook.svg" width={24} />
-            </a>
+            {socialLinks.map((link, index) => (
+              <a aria-label={link.label} className="footer__icon-link" href={link.href} key={link.label}>
+                <img alt="" className="footer__icon" height={24} src={icons[index] || icons[0]} width={24} />
+              </a>
+            ))}
           </div>
-          <p className="footer__legal">© 2026 Forte. All rights reserved.</p>
+          <p className="footer__legal">{legal}</p>
         </div>
       </div>
     </footer>
+  )
+}
+
+function FooterColumn({ heading, links }: { heading: string; links: NavLink[] }) {
+  return (
+    <div className="footer__links-column">
+      <p className="footer__links-heading">{heading}</p>
+      <ul className="footer__links-list">
+        {links.map((link) => (
+          <li key={link.href}>
+            <a href={link.href}>{link.label}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+function MobileColumn({ heading, links }: { heading: string; links: NavLink[] }) {
+  return (
+    <div className="footer__column">
+      <p className="footer__heading">{heading}</p>
+      <ul className="footer__list">
+        {links.map((link) => (
+          <li className="footer__item" key={link.href}>
+            <a className="footer__link" href={link.href}>
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }

@@ -1,46 +1,55 @@
 import React from 'react'
 
-export function ApplicationContact({ bodyClassName }: { bodyClassName: string }) {
+import type { CmsImage, DemoForm } from '@/lib/content/types'
+
+import { DemoFields } from './demo-fields'
+
+export function ApplicationContact({
+  bodyClassName,
+  eyebrow,
+  title,
+  body,
+  demo,
+  mark,
+  desktopMark,
+}: {
+  bodyClassName: string
+  eyebrow: string
+  title: string
+  body: string
+  demo: DemoForm
+  mark: CmsImage
+  desktopMark: CmsImage
+}) {
   return (
     <section aria-labelledby="application-contact-heading" className="app-contact" id="contact">
       <div className="app-contact__content">
         <div className="app-contact__heading">
           <img
-            alt=""
+            alt={mark.alt}
             className="app-contact__mark app-contact__mark--mobile"
             height={48}
-            src="/logo-light.svg"
+            src={mark.src}
             width={48}
           />
           <img
-            alt=""
+            alt={desktopMark.alt}
             className="app-contact__mark app-contact__mark--desktop"
-            height={2911}
-            src="/images/application/desktop-mark.png"
-            width={2911}
+            height={desktopMark.height}
+            src={desktopMark.src}
+            width={desktopMark.width}
           />
           <div className="app-contact__copy">
             <div className="app-contact__intro">
-              <p className={`app-contact__eyebrow ${bodyClassName}`}>Request a demo</p>
+              <p className={`app-contact__eyebrow ${bodyClassName}`}>{eyebrow}</p>
               <h2 className="app-contact__title" id="application-contact-heading">
-                Bring your mission to Forte
+                {title}
               </h2>
             </div>
-            <p className={`app-contact__body ${bodyClassName}`}>
-              Tell us about your site, operating environment, and team’s needs. Explore how
-              coordinated drone fleets could support your operations.
-            </p>
+            <p className={`app-contact__body ${bodyClassName}`}>{body}</p>
           </div>
         </div>
-        <div className={`contact__form app-contact__form ${bodyClassName}`}>
-          <label className="contact__field">
-            <img alt="" className="contact__mail" height={20} src="/mail.svg" width={20} />
-            <input aria-label="Work email address" placeholder="Work email address" type="email" />
-          </label>
-          <a className="contact__submit" href="/contact">
-            Get a Demo
-          </a>
-        </div>
+        <DemoFields bodyClassName={bodyClassName} className="app-contact__form" demo={demo} />
       </div>
     </section>
   )

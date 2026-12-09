@@ -1,15 +1,18 @@
 import { ImageResponse } from 'next/og'
 
-import { siteDescription, siteHeadline, siteName } from '@/lib/site'
+import { getSiteContent } from '@/lib/content/load'
 
-export const alt = `${siteName} — ${siteHeadline}`
+export const alt = 'Forte'
+
 export const size = {
   width: 1200,
   height: 630,
 }
 export const contentType = 'image/png'
 
-export default function Image() {
+export default async function Image() {
+  const site = await getSiteContent()
+
   return new ImageResponse(
     (
       <div
@@ -33,7 +36,7 @@ export default function Image() {
             letterSpacing: -1,
           }}
         >
-          {siteName}
+          {site.name}
         </div>
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           <div
@@ -46,7 +49,7 @@ export default function Image() {
               maxWidth: 980,
             }}
           >
-            {siteHeadline}
+            {site.headline}
           </div>
           <div
             style={{
@@ -58,7 +61,7 @@ export default function Image() {
               maxWidth: 860,
             }}
           >
-            {siteDescription}
+            {site.description}
           </div>
         </div>
       </div>

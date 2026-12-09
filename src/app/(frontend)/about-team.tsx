@@ -4,108 +4,15 @@ import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import React, { useEffect, useRef, useState } from 'react'
 
+import type { TeamMember } from '@/lib/content/types'
+
 gsap.registerPlugin(useGSAP)
 
 const SLIDE_SECONDS = 0.6
 const DRAG_THRESHOLD = 48
 
-type MemberGroup = 'Management' | 'Advisors'
+type Member = TeamMember
 
-type Member = {
-  id: string
-  group: MemberGroup
-  name: string
-  title: string
-  summary: string
-  bio: string[]
-  initials: string
-  cardImage?: string
-  portrait?: string
-}
-
-const members: Member[] = [
-  {
-    id: 'tuan-anh-tran',
-    group: 'Management',
-    name: 'Dr. Tuan Anh Tran',
-    title: 'Cofounder & CEO',
-    summary:
-      'Ph.D. in technology from the University of Oxford, with experience in emerging technologies and deep-tech ventures.',
-    bio: [
-      'Dr. Tuan Anh Tran is a deep-tech entrepreneur and former VC investor with a PhD in advanced technologies from Oxford University. His background spans frontier technology research, advanced engineering, and startup innovation across Asia, Europe, and the US.',
-      'Prior to cofounding Forte, he worked on next-gen technologies in Silicon Valley and invested in more than 20 deep-tech startups globally, focusing on artificial intelligence, robotics, advanced hardware, and other frontier technologies.',
-    ],
-    initials: 'TA',
-    cardImage: '/images/about/members/tuan-anh-card.webp',
-    portrait: '/images/about/members/tuan-anh-portrait.webp',
-  },
-  {
-    id: 'khoa-pham',
-    group: 'Management',
-    name: 'Khoa Pham',
-    title: 'Cofounder & CCO',
-    summary:
-      'International political analyst and entrepreneur, trained at the Fletcher School at Tufts University, with 15+ years of leadership experience.',
-    bio: [
-      'Khoa Pham is a seasoned entrepreneur, investor, and international affairs specialist trained at Fletcher School of Tufts University (USA). He has more than 15 years of experience building one of the region’s leading edtech businesses serving over 100,000 students.',
-      'Khoa is a former investment banker, a founding member of WEF’s Global Shapers Vietnam, and the founder of VietBroader and other organizations connecting elite Vietnamese minds. He also serves as a board member of prominent international schools in Vietnam.',
-    ],
-    initials: 'KP',
-    cardImage: '/images/about/members/khoa-pham.webp',
-    portrait: '/images/about/members/khoa-pham.webp',
-  },
-  {
-    id: 'duc-nguyen',
-    group: 'Management',
-    name: 'Duc Nguyen',
-    title: 'Products Head',
-    summary:
-      'Senior systems engineer trained at KTH in Sweden, with 15+ years of experience in wireless signal and digital systems.',
-    bio: [
-      'Duc Nguyen is a seasoned technologist and infrastructure architect trained at the KTH Royal Institute of Technology (Sweden) with an MSc in Electrical Engineering. He has 15 years of experience in advanced data-centric systems, spanning frontier tech R&D, solutions development, and large-scale deployment.',
-      'Duc used to lead the end-to-end engineering and rollout of mission-critical digital infrastructure, including building large-scale data centers and nationwide sports live-streaming platforms used by millions of users.',
-    ],
-    initials: 'DN',
-  },
-  {
-    id: 'deep-tech-advisor',
-    group: 'Advisors',
-    name: 'Deep-Tech Advisor',
-    title: 'Computer Vision & Aerospace Systems',
-    summary:
-      'Deep-tech scientist and engineering leader with over 15 years of experience in computer vision and machine learning. Led autonomous drone development for a major European defence company.',
-    bio: [
-      'Deep-tech scientist and engineering leader with a Ph.D. in Computer Science from École des Mines de Paris. He brings over 15 years of experience in computer vision and machine learning, with a background spanning advanced algorithms and aerospace systems innovation. He specializes in computational fluid dynamics (CFD) and led the development of autonomous drones for a European defence major.',
-    ],
-    initials: 'DT',
-  },
-  {
-    id: 'ai-research-advisor',
-    group: 'Advisors',
-    name: 'AI Research Advisor',
-    title: 'Machine Learning & Data Systems',
-    summary:
-      'AI researcher and technology leader with over 15 years of R&D experience. He has led AI and data initiatives at startups and established technology companies.',
-    bio: [
-      'Seasoned AI researcher and technology leader trained at Johns Hopkins University, where he earned his Ph.D. in Electrical Engineering. He has more than 15 years of R&D experience in computer vision and machine learning, scaling advanced data solutions across high-growth markets. Throughout his career, he has spearheaded AI and big data initiatives at both agile startups and prominent national and regional technology champions.',
-    ],
-    initials: 'AR',
-  },
-  {
-    id: 'industrial-systems-advisor',
-    group: 'Advisors',
-    name: 'Industrial Systems Advisor',
-    title: 'Simulation & Advanced Manufacturing',
-    summary:
-      'Research scientist with over 15 years of R&D experience at a national laboratory, focused on physical systems simulation and advanced manufacturing for next-generation powertrains.',
-    bio: [
-      'Accomplished research scientist and industrial systems expert with a Ph.D. in Digital Imaging from Oxford University. He brings over 15 years of R&D experience within a tier-1 national laboratory, bridging frontier research with heavy engineering. His work focuses on physical systems simulation and the advanced manufacturing of next-generation powertrains.',
-    ],
-    initials: 'IS',
-  },
-]
-
-const groups: MemberGroup[] = ['Management', 'Advisors']
 
 function MemberMark({ initials, variant }: { initials: string; variant: 'card' | 'square' }) {
   return (
@@ -131,17 +38,19 @@ function MemberVisual({
 function MemberCard({
   member,
   bodyClassName,
+  detailsLabel,
   onOpen,
 }: {
   member: Member
   bodyClassName: string
+  detailsLabel: string
   onOpen: () => void
 }) {
   return (
     <button
       className="member-card"
       type="button"
-      aria-label={`${member.name}, ${member.title}. Details`}
+      aria-label={`${member.name}, ${member.title}. ${detailsLabel}`}
       onClick={onOpen}
     >
       <div className="member-card__photo">
@@ -154,7 +63,7 @@ function MemberCard({
         </div>
         <p className={`member-card__summary ${bodyClassName}`}>{member.summary}</p>
         <span className={`member-card__details ${bodyClassName}`}>
-          Details
+          {detailsLabel}
           <span aria-hidden="true" className="member-card__chevron" />
         </span>
       </div>
@@ -195,14 +104,22 @@ function MemberPeek({
 
 function MemberDetail({
   member,
+  members,
   bodyClassName,
   layout,
+  crumbLabel,
+  detailTitle,
+  backLabel,
   onBack,
   onOpen,
 }: {
   member: Member
+  members: Member[]
   bodyClassName: string
   layout: 'desktop' | 'mobile'
+  crumbLabel: string
+  detailTitle: string
+  backLabel: string
   onBack: () => void
   onOpen: (id: string) => void
 }) {
@@ -214,19 +131,19 @@ function MemberDetail({
   return (
     <div className={`team__detail team__detail--${layout}`}>
       {layout === 'desktop' ? (
-        <nav aria-label="Team" className="team__crumb">
+        <nav aria-label={crumbLabel} className="team__crumb">
           <button className="team__back" type="button" onClick={onBack}>
-            Team
+            {crumbLabel}
           </button>
           <span aria-hidden="true" className="team__crumb-chevron" />
-          <span className="team__crumb-group">{member.group}</span>
+          <span className="team__crumb-group">{member.groupLabel}</span>
         </nav>
       ) : (
         <div className="team__detail-bar">
-          <button aria-label="Back to team" className="team__back" type="button" onClick={onBack}>
+          <button aria-label={backLabel} className="team__back" type="button" onClick={onBack}>
             <span aria-hidden="true" className="team__back-icon" />
           </button>
-          <p className={`team__detail-title ${bodyClassName}`}>Detail Bio</p>
+          <p className={`team__detail-title ${bodyClassName}`}>{detailTitle}</p>
           <span aria-hidden="true" className="team__detail-spacer" />
         </div>
       )}
@@ -276,11 +193,13 @@ function MemberCarousel({
   label,
   people,
   bodyClassName,
+  detailsLabel,
   onOpen,
 }: {
   label: string
   people: Member[]
   bodyClassName: string
+  detailsLabel: string
   onOpen: (id: string) => void
 }) {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -401,6 +320,7 @@ function MemberCarousel({
           {people.map((member) => (
             <MemberCard
               bodyClassName={bodyClassName}
+              detailsLabel={detailsLabel}
               key={member.id}
               member={member}
               onOpen={() => {
@@ -438,20 +358,55 @@ function MemberCarousel({
   )
 }
 
-function TeamIntro({ bodyClassName }: { bodyClassName: string }) {
+function TeamIntro({
+  bodyClassName,
+  eyebrow,
+  title,
+  body,
+}: {
+  bodyClassName: string
+  eyebrow: string
+  title: string
+  body: string
+}) {
   return (
     <>
-      <p className={`team__eyebrow ${bodyClassName}`}>Meet Our Team</p>
-      <h2 className="team__title">A multidisciplinary team with a shared mission.</h2>
-      <p className={`team__body ${bodyClassName}`}>
-        Forte is led by engineers, researchers, and operators with global experience in deep
-        technology, systems engineering, and real-world deployment.
-      </p>
+      <p className={`team__eyebrow ${bodyClassName}`}>{eyebrow}</p>
+      <h2 className="team__title">{title}</h2>
+      <p className={`team__body ${bodyClassName}`}>{body}</p>
     </>
   )
 }
 
-export function AboutTeam({ bodyClassName }: { bodyClassName: string }) {
+export function AboutTeam({
+  bodyClassName,
+  members,
+  eyebrow,
+  title,
+  body,
+  managementLabel,
+  advisorsLabel,
+  detailsLabel,
+  detailTitle,
+  backLabel,
+  crumbLabel,
+}: {
+  bodyClassName: string
+  members: Member[]
+  eyebrow: string
+  title: string
+  body: string
+  managementLabel: string
+  advisorsLabel: string
+  detailsLabel: string
+  detailTitle: string
+  backLabel: string
+  crumbLabel: string
+}) {
+  const groups = [
+    { id: 'management' as const, label: managementLabel },
+    { id: 'advisors' as const, label: advisorsLabel },
+  ]
   const sectionRef = useRef<HTMLElement>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const selected = members.find((member) => member.id === selectedId) ?? null
@@ -481,7 +436,7 @@ export function AboutTeam({ bodyClassName }: { bodyClassName: string }) {
 
   return (
     <section
-      aria-label="A multidisciplinary team with a shared mission."
+      aria-label={title}
       className="team"
       id="about"
       ref={sectionRef}
@@ -489,32 +444,34 @@ export function AboutTeam({ bodyClassName }: { bodyClassName: string }) {
       <div className="team__desktop">
         {selected ? (
           <MemberDetail
+            backLabel={backLabel}
             bodyClassName={bodyClassName}
+            crumbLabel={crumbLabel}
+            detailTitle={detailTitle}
             layout="desktop"
             member={selected}
+            members={members}
             onBack={() => setSelectedId(null)}
             onOpen={setSelectedId}
           />
         ) : (
           <>
             <div className="team__heading-block">
-              <p className={`team__pill ${bodyClassName}`}>Meet Our Team</p>
-              <h2 className="team__desktop-title">A multidisciplinary team with a shared mission.</h2>
-              <p className={`team__lead ${bodyClassName}`}>
-                Forte is led by engineers, researchers, and operators with global experience in deep
-                technology, systems engineering, and real-world deployment.
-              </p>
+              <p className={`team__pill ${bodyClassName}`}>{eyebrow}</p>
+              <h2 className="team__desktop-title">{title}</h2>
+              <p className={`team__lead ${bodyClassName}`}>{body}</p>
             </div>
             <div className="team__groups">
               {groups.map((group) => (
-                <div className="team__group" key={group}>
-                  <h3 className="team__group-title">{group}</h3>
+                <div className="team__group" key={group.id}>
+                  <h3 className="team__group-title">{group.label}</h3>
                   <div className="team__cards">
                     {members
-                      .filter((member) => member.group === group)
+                      .filter((member) => member.group === group.id)
                       .map((member) => (
                         <MemberCard
                           bodyClassName={bodyClassName}
+                          detailsLabel={detailsLabel}
                           key={member.id}
                           member={member}
                           onOpen={() => setSelectedId(member.id)}
@@ -530,24 +487,29 @@ export function AboutTeam({ bodyClassName }: { bodyClassName: string }) {
       <div className="team__mobile">
         {selected ? (
           <MemberDetail
+            backLabel={backLabel}
             bodyClassName={bodyClassName}
+            crumbLabel={crumbLabel}
+            detailTitle={detailTitle}
             layout="mobile"
             member={selected}
+            members={members}
             onBack={() => setSelectedId(null)}
             onOpen={setSelectedId}
           />
         ) : (
           <>
             <div className="team__copy">
-              <TeamIntro bodyClassName={bodyClassName} />
+              <TeamIntro bodyClassName={bodyClassName} body={body} eyebrow={eyebrow} title={title} />
             </div>
             {groups.map((group) => (
-              <div className="team__mobile-group" key={group}>
-                <h3 className={`team__group-label ${bodyClassName}`}>{group}</h3>
+              <div className="team__mobile-group" key={group.id}>
+                <h3 className={`team__group-label ${bodyClassName}`}>{group.label}</h3>
                 <MemberCarousel
                   bodyClassName={bodyClassName}
-                  label={group}
-                  people={members.filter((member) => member.group === group)}
+                  detailsLabel={detailsLabel}
+                  label={group.label}
+                  people={members.filter((member) => member.group === group.id)}
                   onOpen={setSelectedId}
                 />
               </div>

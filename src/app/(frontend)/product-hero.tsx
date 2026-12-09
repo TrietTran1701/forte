@@ -1,12 +1,30 @@
 import React from 'react'
 
-export function ProductHero({ bodyClassName }: { bodyClassName: string }) {
+import type { CmsImage } from '@/lib/content/types'
+
+export function ProductHero({
+  bodyClassName,
+  eyebrow,
+  title,
+  body,
+  cta,
+  image,
+  desktopImage,
+}: {
+  bodyClassName: string
+  eyebrow: string
+  title: string
+  body: string
+  cta: string
+  image: CmsImage
+  desktopImage: CmsImage
+}) {
   return (
     <section className="hero product-hero">
       <link
         rel="preload"
         as="image"
-        href="/images/product/hero-desktop.webp"
+        href={desktopImage.src}
         type="image/webp"
         media="(min-width: 768px)"
         fetchPriority="high"
@@ -14,39 +32,32 @@ export function ProductHero({ bodyClassName }: { bodyClassName: string }) {
       <link
         rel="preload"
         as="image"
-        href="/images/product/hero-mobile.webp"
+        href={image.src}
         type="image/webp"
         media="(max-width: 767px)"
         fetchPriority="high"
       />
       <div className="product-hero__media">
         <picture>
-          <source
-            media="(min-width: 768px)"
-            srcSet="/images/product/hero-desktop.webp"
-            type="image/webp"
-          />
+          <source media="(min-width: 768px)" srcSet={desktopImage.src} type="image/webp" />
           <img
-            alt=""
+            alt={image.alt}
             className="product-hero__photo"
             fetchPriority="high"
-            height={1844}
-            src="/images/product/hero-mobile.webp"
-            width={853}
+            height={image.height}
+            src={image.src}
+            width={image.width}
           />
         </picture>
       </div>
       <div className="hero__copy">
         <div className="hero__text product-hero__text">
-          <p className={`product-hero__eyebrow ${bodyClassName}`}>Products</p>
-          <h1>One mission. A coordinated fleet.</h1>
-          <p className={bodyClassName}>
-            Intelligent mission control, autonomous drones, and wireless charging. Designed to work
-            together.
-          </p>
+          <p className={`product-hero__eyebrow ${bodyClassName}`}>{eyebrow}</p>
+          <h1>{title}</h1>
+          <p className={bodyClassName}>{body}</p>
         </div>
         <a className={`hero__cta ${bodyClassName}`} href="/contact">
-          Get a Demo
+          {cta}
         </a>
       </div>
     </section>

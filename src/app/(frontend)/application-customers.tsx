@@ -19,37 +19,6 @@ type CustomerSlide = {
   description: string
 }
 
-const customerSlides: CustomerSlide[] = [
-  {
-    src: '/images/application/Mobile_Patrol%201.png',
-    desktopSrc: '/images/application/desktop-industrial.png',
-    desktopWidth: 2040,
-    desktopHeight: 1555,
-    alt: 'Drones flying over an industrial park',
-    title: 'Industrial Zones',
-    description:
-      'Give security teams aerial visibility across factories, industrial parks, and surrounding areas.',
-  },
-  {
-    src: '/images/application/Mobile_Patrol%202.png',
-    desktopSrc: '/images/application/desktop-agricultural.png',
-    desktopWidth: 2040,
-    desktopHeight: 1555,
-    alt: 'Drones flying over farmland and agricultural buildings',
-    title: 'Agricultural Sites',
-    description:
-      'Support patrols across farmland and agricultural facilities with coordinated aerial observation.',
-  },
-  {
-    src: '/images/application/Mobile_Patrol%203.png',
-    desktopSrc: '/images/application/desktop-estate.png',
-    desktopWidth: 2040,
-    desktopHeight: 1555,
-    alt: 'Drones flying over a private estate',
-    title: 'Private Properties & Estates',
-    description: 'Extend security coverage across large properties with mobile aerial support.',
-  },
-]
 
 function Chevron({ direction }: { direction: 'left' | 'right' }) {
   return (
@@ -57,7 +26,26 @@ function Chevron({ direction }: { direction: 'left' | 'right' }) {
   )
 }
 
-export function ApplicationCustomers({ bodyClassName }: { bodyClassName: string }) {
+export function ApplicationCustomers({
+  bodyClassName,
+  customerSlides,
+  eyebrow,
+  title,
+  body,
+  carouselLabel = 'Ideal customers',
+  previousLabel = 'Previous customer',
+  nextLabel = 'Next customer',
+}: {
+  bodyClassName: string
+  customerSlides: CustomerSlide[]
+  eyebrow: string
+  title: string
+  body: string
+  /** Screen-reader names. Change them when the cards are not customers, for example "Open roles". */
+  carouselLabel?: string
+  previousLabel?: string
+  nextLabel?: string
+}) {
   const rootRef = useRef<HTMLDivElement>(null)
   const goToRef = useRef<(index: number) => void>(() => {})
   const [activeIndex, setActiveIndex] = useState(0)
@@ -180,21 +168,16 @@ export function ApplicationCustomers({ bodyClassName }: { bodyClassName: string 
   )
 
   return (
-    <section aria-label="Extend your team’s reach across large sites" className="ideal">
+    <section aria-label={title} className="ideal">
       <div className="ideal__copy">
         <div className="ideal__intro">
-          <p className={`ideal__eyebrow ${bodyClassName}`}>{`Automated Security & Patrols`}</p>
-          <h2 className="ideal__title">
-            Extend your team’s reach across large sites
-          </h2>
+          <p className={`ideal__eyebrow ${bodyClassName}`}>{eyebrow}</p>
+          <h2 className="ideal__title">{title}</h2>
         </div>
-        <p className={`ideal__body ${bodyClassName}`}>
-          Support security teams with drone fleets that work together on patrol missions. Collect
-          aerial information to help teams understand conditions on site.
-        </p>
+        <p className={`ideal__body ${bodyClassName}`}>{body}</p>
       </div>
       <div
-        aria-label="Ideal customers"
+        aria-label={carouselLabel}
         aria-roledescription="carousel"
         className={`ideal-carousel ${bodyClassName}`}
         ref={rootRef}
@@ -227,7 +210,7 @@ export function ApplicationCustomers({ bodyClassName }: { bodyClassName: string 
         </div>
         <div className="customers-carousel__controls">
           <button
-            aria-label="Previous customer"
+            aria-label={previousLabel}
             className="customers-carousel__nav"
             disabled={activeIndex === 0}
             type="button"
@@ -236,7 +219,7 @@ export function ApplicationCustomers({ bodyClassName }: { bodyClassName: string 
             <Chevron direction="left" />
           </button>
           <button
-            aria-label="Next customer"
+            aria-label={nextLabel}
             className="customers-carousel__nav"
             disabled={activeIndex === lastIndex}
             type="button"
@@ -248,12 +231,9 @@ export function ApplicationCustomers({ bodyClassName }: { bodyClassName: string 
       </div>
       <div className="ideal__desktop">
         <div className="ideal__heading">
-          <p className={`ideal__pill ${bodyClassName}`}>{`Automated Security & Patrols`}</p>
-          <h2 className="ideal__desktop-title">Extend your team’s reach across large sites</h2>
-          <p className={`ideal__lead ${bodyClassName}`}>
-            Support security teams with drone fleets that work together on patrol missions. Collect
-            aerial information to help teams understand conditions on site.
-          </p>
+          <p className={`ideal__pill ${bodyClassName}`}>{eyebrow}</p>
+          <h2 className="ideal__desktop-title">{title}</h2>
+          <p className={`ideal__lead ${bodyClassName}`}>{body}</p>
         </div>
         <div className="ideal__grid">
           {customerSlides.map((slide) => (

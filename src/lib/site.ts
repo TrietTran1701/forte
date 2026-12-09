@@ -1,12 +1,3 @@
-export const siteName = 'Forte'
-
-export const siteHeadline = 'Powering collaborative autonomy for robotic fleets.'
-
-export const siteDescription =
-  'We build mission control software delivering co-intelligence and collaborative autonomy to robotic fleets.'
-
-export const siteTitle = `${siteName} — ${siteHeadline}`
-
 export function getSiteUrl() {
   const configured = process.env.NEXT_PUBLIC_SERVER_URL?.trim()
 

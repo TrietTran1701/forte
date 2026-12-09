@@ -20,31 +20,19 @@ type ProductSlide = {
   description: string
 }
 
-const productSlides: ProductSlide[] = [
-  {
-    src: '/images/home/product-connect.png',
-    alt: 'Forte dashboard coordinating connected drones, docks, and fleet telemetry',
-    title: 'Connect.',
-    description:
-      'Integrate compatible drones and existing security systems through Forte’s software platform and open API.',
-  },
-  {
-    src: '/images/home/product-monitor.png',
-    alt: 'Forte monitor with live patrol routes, fleet status, and a restricted-zone alert',
-    title: 'Monitor.',
-    description:
-      'Define patrol areas, schedule missions, and let drones monitor large or hard-to-cover environments with fewer blind spots.',
-  },
-  {
-    src: '/images/home/product-respond.png',
-    alt: 'Forte incident console detecting a perimeter breach and dispatching drones',
-    title: 'Respond.',
-    description:
-      'Receive real-time alerts, review live feeds, and deploy drones quickly when an incident requires attention.',
-  },
-]
-
-export function ProductDesktop({ bodyClassName }: { bodyClassName: string }) {
+export function ProductDesktop({
+  bodyClassName,
+  productSlides,
+  eyebrow,
+  title,
+  body,
+}: {
+  bodyClassName: string
+  productSlides: ProductSlide[]
+  eyebrow: string
+  title: string
+  body: string
+}) {
   const rootRef = useRef<HTMLDivElement>(null)
   const goToRef = useRef<(index: number) => void>(() => {})
   const [activeIndex, setActiveIndex] = useState(0)
@@ -155,13 +143,9 @@ export function ProductDesktop({ bodyClassName }: { bodyClassName: string }) {
   return (
     <div className="product__desktop">
       <div className="product__heading">
-        <p className={`product__pill ${bodyClassName}`}>Industry solutions</p>
-        <h2 className="product__title">One mission. Multiple drones. AI-assisted control.</h2>
-        <p className={`product__body ${bodyClassName}`}>
-          Forte brings intelligent surveillance software and autonomous drones together in one
-          platform, enabling teams to coordinate multi-drone missions, monitor complex sites, and
-          respond faster with AI-supported analysis.
-        </p>
+        <p className={`product__pill ${bodyClassName}`}>{eyebrow}</p>
+        <h2 className="product__title">{title}</h2>
+        <p className={`product__body ${bodyClassName}`}>{body}</p>
       </div>
       <div
         aria-label="Industry solutions"

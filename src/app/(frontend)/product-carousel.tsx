@@ -31,35 +31,17 @@ type ProductSlide = {
   description: string
 }
 
-const productSlides: ProductSlide[] = [
-  {
-    src: '/images/Product%201.png',
-    alt: 'Forte dashboard coordinating a connected drone fleet',
-    title: 'Coordinate.',
-    description:
-      'Manage multiple drones simultaneously for the same mission from one centralized control platform.',
-  },
-  {
-    src: '/images/Product%203.png',
-    alt: 'Forte monitor with live patrol routes and fleet status',
-    title: 'Monitor.',
-    description:
-      'Assign patrol zones, routes, and coverage tasks across large or hard to cover environments with better continuity.',
-  },
-  {
-    src: '/images/Product%202.png',
-    alt: 'Forte incident console detecting a perimeter breach',
-    title: 'Respond.',
-    description:
-      'Use AI to detect, support situation analysis, and help teams act faster through realtime alerts and live operational visibility.',
-  },
-]
-
 function Chevron({ direction }: { direction: 'left' | 'right' }) {
   return <span aria-hidden="true" className={`product-carousel__chevron product-carousel__chevron--${direction}`} />
 }
 
-export function ProductCarousel({ bodyClassName }: { bodyClassName: string }) {
+export function ProductCarousel({
+  bodyClassName,
+  productSlides,
+}: {
+  bodyClassName: string
+  productSlides: ProductSlide[]
+}) {
   const rootRef = useRef<HTMLDivElement>(null)
   const goToRef = useRef<(index: number) => void>(() => {})
   const [activeIndex, setActiveIndex] = useState(0)

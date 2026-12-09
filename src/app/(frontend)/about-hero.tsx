@@ -1,12 +1,30 @@
 import React from 'react'
 
-export function AboutHero({ bodyClassName }: { bodyClassName: string }) {
+import type { CmsImage } from '@/lib/content/types'
+
+export function AboutHero({
+  bodyClassName,
+  eyebrow,
+  title,
+  body,
+  cta,
+  image,
+  desktopImage,
+}: {
+  bodyClassName: string
+  eyebrow: string
+  title: string
+  body: string
+  cta: string
+  image: CmsImage
+  desktopImage: CmsImage
+}) {
   return (
     <section className="hero about-hero">
       <link
         rel="preload"
         as="image"
-        href="/images/about/hero-desktop.webp"
+        href={desktopImage.src}
         type="image/webp"
         media="(min-width: 768px)"
         fetchPriority="high"
@@ -14,35 +32,32 @@ export function AboutHero({ bodyClassName }: { bodyClassName: string }) {
       <link
         rel="preload"
         as="image"
-        href="/images/about/hero-mobile.webp"
+        href={image.src}
         type="image/webp"
         media="(max-width: 767px)"
         fetchPriority="high"
       />
       <div className="about-hero__media">
         <picture>
-          <source media="(min-width: 768px)" srcSet="/images/about/hero-desktop.webp" type="image/webp" />
+          <source media="(min-width: 768px)" srcSet={desktopImage.src} type="image/webp" />
           <img
-            alt=""
+            alt={image.alt}
             className="about-hero__photo"
             fetchPriority="high"
-            height={812}
-            src="/images/about/hero-mobile.webp"
-            width={375}
+            height={image.height}
+            src={image.src}
+            width={image.width}
           />
         </picture>
       </div>
       <div className="hero__copy">
         <div className="hero__text about-hero__text">
-          <p className={`about-hero__eyebrow ${bodyClassName}`}>About Forte</p>
-          <h1>Unlocking the potential of accessible robotics.</h1>
-          <p className={bodyClassName}>
-            To unlock the full potential of accessible robotics, bringing forth a future where fully
-            autonomous, multi-agent systems collaborate seamlessly to serve human needs.
-          </p>
+          <p className={`about-hero__eyebrow ${bodyClassName}`}>{eyebrow}</p>
+          <h1>{title}</h1>
+          <p className={bodyClassName}>{body}</p>
         </div>
         <a className={`hero__cta ${bodyClassName}`} href="/contact">
-          Learn More
+          {cta}
         </a>
       </div>
     </section>

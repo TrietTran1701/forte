@@ -17,33 +17,6 @@ type CustomerSlide = {
   detail?: string
 }
 
-const customerSlides: CustomerSlide[] = [
-  {
-    src: '/images/Customer%201.png',
-    alt: 'Drone and cameras watching a gated residential street',
-    title: 'Residential.',
-    description: 'Smarter community protection. 24/7 automated patrols for safer communities.',
-  },
-  {
-    src: '/images/Customer%202.png',
-    alt: 'Drone and cameras monitoring a warehouse loading yard',
-    title: 'Industrial.',
-    description: 'Secure large-scale sites',
-    detail: 'Monitor assets, perimeters, and critical areas.',
-  },
-  {
-    src: '/images/Customer%203.png',
-    alt: 'Drone and cameras over a civic plaza and public building',
-    title: 'Public & Institutional.',
-    description: 'Security without disruption. Continuous monitoring for sensitive environments.',
-  },
-  {
-    src: '/images/Customer%204.png',
-    alt: 'Security operators watching drone feeds in a control room',
-    title: 'Security Companies.',
-    description: 'Scale your security services. Add smart drone protection to your operations.',
-  },
-]
 
 function Chevron({ direction }: { direction: 'left' | 'right' }) {
   return (
@@ -51,7 +24,13 @@ function Chevron({ direction }: { direction: 'left' | 'right' }) {
   )
 }
 
-export function CustomersCarousel({ bodyClassName }: { bodyClassName: string }) {
+export function CustomersCarousel({
+  bodyClassName,
+  customerSlides,
+}: {
+  bodyClassName: string
+  customerSlides: CustomerSlide[]
+}) {
   const rootRef = useRef<HTMLDivElement>(null)
   const goToRef = useRef<(index: number) => void>(() => {})
   const [activeIndex, setActiveIndex] = useState(0)

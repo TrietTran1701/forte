@@ -5,6 +5,7 @@ import gsap from 'gsap'
 import React, { useRef, useState } from 'react'
 
 import { EASE_INDICATOR } from './eases'
+import { Emphasis } from './emphasis'
 
 gsap.registerPlugin(useGSAP)
 
@@ -23,43 +24,19 @@ type AboutSlide = {
   description: string
 }
 
-const aboutSlides: AboutSlide[] = [
-  {
-    headingSrc: '/images/home/key-1-heading.webp',
-    extendedSrc: '/images/home/key-1-extended.webp',
-    headingWidth: 936,
-    headingHeight: 1296,
-    extendedWidth: 1836,
-    extendedHeight: 1296,
-    alt: 'Drone fleet over a warehouse with live feed, patrol route, and fleet status',
-    title: 'Rapid Deployment',
-    description: 'Deliver highly effective, easy-to-deploy drone security solutions',
-  },
-  {
-    headingSrc: '/images/home/key-2-heading.webp',
-    extendedSrc: '/images/home/key-2-extended.webp',
-    headingWidth: 936,
-    headingHeight: 1296,
-    extendedWidth: 1836,
-    extendedHeight: 1296,
-    alt: 'Drone launching from a dock with site-ready checks and an auto-patrol route',
-    title: 'Monitor Continuously',
-    description: 'Enable continuous surveillance with minimal human error or delay',
-  },
-  {
-    headingSrc: '/images/home/key-3-heading.webp',
-    extendedSrc: '/images/home/key-3-extended.webp',
-    headingWidth: 936,
-    headingHeight: 1296,
-    extendedWidth: 1836,
-    extendedHeight: 1296,
-    alt: 'Operator reviewing live drone feeds, alert trends, and operational efficiency',
-    title: 'Lower Operating Costs',
-    description: 'Reduce operational costs while improving safety and visibility',
-  },
-]
-
-export function AboutDesktop({ bodyClassName }: { bodyClassName: string }) {
+export function AboutDesktop({
+  bodyClassName,
+  aboutSlides,
+  eyebrow,
+  title,
+  body,
+}: {
+  bodyClassName: string
+  aboutSlides: AboutSlide[]
+  eyebrow: string
+  title: string
+  body: string
+}) {
   const rootRef = useRef<HTMLDivElement>(null)
   const goToRef = useRef<(index: number) => void>(() => {})
   const [activeIndex, setActiveIndex] = useState(0)
@@ -200,15 +177,10 @@ export function AboutDesktop({ bodyClassName }: { bodyClassName: string }) {
   return (
     <div className="about__desktop">
       <div className="about__heading">
-        <p className={`about__pill ${bodyClassName}`}>Key Benefits</p>
-        <h2 className="about__title">
-          Intelligent control for autonomous operations.
-        </h2>
+        <p className={`about__pill ${bodyClassName}`}>{eyebrow}</p>
+        <h2 className="about__title">{title}</h2>
         <p className={`about__body ${bodyClassName}`}>
-          Forte combines intelligent <span className="about__emphasis">mission control</span> with{' '}
-          <span className="about__emphasis">autonomous drone fleets</span> to help security teams see
-          more, <span className="about__emphasis">coordinate faster</span>, and operate with{' '}
-          <span className="about__emphasis">greater control</span>.
+          <Emphasis text={body} className="about__emphasis" />
         </p>
       </div>
       <div

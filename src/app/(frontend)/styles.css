@@ -54,7 +54,7 @@ button {
   gap: 0;
 }
 
-:is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+:is(.empty-stage--home, .empty-stage--hero)
   .empty-stage__bar {
   position: absolute;
   z-index: 10;
@@ -69,7 +69,7 @@ button {
   backdrop-filter: none;
 }
 
-:is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+:is(.empty-stage--home, .empty-stage--hero)
   .empty-stage__bar--scrolled {
   background: var(--overlay-white-70);
   box-shadow:
@@ -81,20 +81,20 @@ button {
   backdrop-filter: blur(30px);
 }
 
-:is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+:is(.empty-stage--home, .empty-stage--hero)
   .empty-stage__nav {
   color: var(--text-inverse);
   font-size: var(--font-size-sm);
   line-height: var(--font-line-height-sm);
 }
 
-:is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+:is(.empty-stage--home, .empty-stage--hero)
   .empty-stage__logo {
   width: 54px;
   height: 54px;
 }
 
-:is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+:is(.empty-stage--home, .empty-stage--hero)
   .empty-stage__logo::after {
   content: '';
   position: absolute;
@@ -108,7 +108,7 @@ button {
 }
 
 @media (min-width: 768px) {
-  :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+  :is(.empty-stage--home, .empty-stage--hero)
     .empty-stage__bar {
     position: fixed;
     /* Stay inside the 1440px frame when the viewport is wider than the frame. */
@@ -116,7 +116,7 @@ button {
     right: max(var(--spacing-20), calc((100% - 1440px) / 2 + var(--spacing-20)));
   }
 
-  :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+  :is(.empty-stage--home, .empty-stage--hero)
     .empty-stage__bar--settle {
     transition:
       background-color 1.25s cubic-bezier(0.48, 0.01, 0.28, 0.99),
@@ -125,41 +125,41 @@ button {
       backdrop-filter 1.25s cubic-bezier(0.48, 0.01, 0.28, 0.99);
   }
 
-  :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+  :is(.empty-stage--home, .empty-stage--hero)
     .empty-stage__logo-mark--light {
     opacity: 1;
   }
 
-  :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+  :is(.empty-stage--home, .empty-stage--hero)
     .empty-stage__bar--settle
     .empty-stage__logo-mark--light {
     transition: opacity 1.25s cubic-bezier(0.48, 0.01, 0.28, 0.99);
   }
 
-  :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+  :is(.empty-stage--home, .empty-stage--hero)
     .empty-stage__bar--scrolled
     .empty-stage__logo-mark--light {
     opacity: 0;
   }
 
-  :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+  :is(.empty-stage--home, .empty-stage--hero)
     .empty-stage__nav {
     transition: color 0s;
   }
 
-  :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+  :is(.empty-stage--home, .empty-stage--hero)
     .empty-stage__bar--settle
     .empty-stage__nav {
     transition: color 1.25s cubic-bezier(0.48, 0.01, 0.28, 0.99);
   }
 
-  :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+  :is(.empty-stage--home, .empty-stage--hero)
     .empty-stage__bar--scrolled
     .empty-stage__nav {
     color: var(--text-primary);
   }
 
-  :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+  :is(.empty-stage--home, .empty-stage--hero)
     .empty-stage__nav
     a {
     text-decoration: underline;
@@ -168,18 +168,18 @@ button {
     transition: text-decoration-color 0.3s cubic-bezier(0, 0, 0.58, 1);
   }
 
-  :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+  :is(.empty-stage--home, .empty-stage--hero)
     .empty-stage__nav
     a:hover,
-  :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+  :is(.empty-stage--home, .empty-stage--hero)
     .empty-stage__nav
     a:active {
     text-decoration-color: currentColor;
   }
 
-  :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+  :is(.empty-stage--home, .empty-stage--hero)
     .empty-stage__contact,
-  :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+  :is(.empty-stage--home, .empty-stage--hero)
     .empty-stage__contact::before {
     transition:
       background-color 0.5s cubic-bezier(0.42, 0, 0.58, 1),
@@ -189,17 +189,17 @@ button {
       opacity 0.5s cubic-bezier(0.42, 0, 0.58, 1);
   }
 
-  :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+  :is(.empty-stage--home, .empty-stage--hero)
     .empty-stage__bar--settle
     .empty-stage__contact,
-  :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+  :is(.empty-stage--home, .empty-stage--hero)
     .empty-stage__bar--settle
     .empty-stage__contact::before {
     transition-duration: 1.25s;
     transition-timing-function: cubic-bezier(0.48, 0.01, 0.28, 0.99);
   }
 
-  :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+  :is(.empty-stage--home, .empty-stage--hero)
     .empty-stage__bar--scrolled
     .empty-stage__contact {
     background-color: transparent;
@@ -207,33 +207,33 @@ button {
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
   }
 
-  :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+  :is(.empty-stage--home, .empty-stage--hero)
     .empty-stage__bar--scrolled
     .empty-stage__contact::before {
     opacity: 0;
   }
 
-  :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+  :is(.empty-stage--home, .empty-stage--hero)
     .empty-stage__contact:hover {
     background-color: var(--color-neutral-300);
     color: var(--color-brand-900);
   }
 
-  :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+  :is(.empty-stage--home, .empty-stage--hero)
     .empty-stage__contact:hover::before,
-  :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+  :is(.empty-stage--home, .empty-stage--hero)
     .empty-stage__contact:active::before {
     opacity: 0;
   }
 
-  :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+  :is(.empty-stage--home, .empty-stage--hero)
     .empty-stage__contact:active {
     background-color: var(--color-neutral-200);
     border-color: #d4d4d4;
     color: var(--color-brand-900);
   }
 
-  :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+  :is(.empty-stage--home, .empty-stage--hero)
     .empty-stage__bar--scrolled
     .empty-stage__contact:hover {
     background-color: var(--color-brand-500);
@@ -241,7 +241,7 @@ button {
     color: var(--color-base-white);
   }
 
-  :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+  :is(.empty-stage--home, .empty-stage--hero)
     .empty-stage__bar--scrolled
     .empty-stage__contact:active {
     background-color: var(--color-brand-700);
@@ -250,26 +250,26 @@ button {
   }
 
   @media (prefers-reduced-motion: reduce) {
-    :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+    :is(.empty-stage--home, .empty-stage--hero)
       .empty-stage__bar--settle,
-    :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+    :is(.empty-stage--home, .empty-stage--hero)
       .empty-stage__bar--settle
       .empty-stage__logo-mark--light,
-    :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+    :is(.empty-stage--home, .empty-stage--hero)
       .empty-stage__bar--settle
       .empty-stage__nav,
-    :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+    :is(.empty-stage--home, .empty-stage--hero)
       .empty-stage__bar--settle
       .empty-stage__contact,
-    :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+    :is(.empty-stage--home, .empty-stage--hero)
       .empty-stage__bar--settle
       .empty-stage__contact::before,
-    :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+    :is(.empty-stage--home, .empty-stage--hero)
       .empty-stage__nav
       a,
-    :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+    :is(.empty-stage--home, .empty-stage--hero)
       .empty-stage__contact,
-    :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+    :is(.empty-stage--home, .empty-stage--hero)
       .empty-stage__contact::before {
       transition: none;
     }
@@ -1919,9 +1919,9 @@ button {
     padding-bottom: max(var(--spacing-6), env(safe-area-inset-bottom, 0px));
   }
 
-  :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+  :is(.empty-stage--home, .empty-stage--hero)
     .empty-stage__bar,
-  :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+  :is(.empty-stage--home, .empty-stage--hero)
     .empty-stage__bar--scrolled {
     position: fixed;
     top: 28px;
@@ -1939,20 +1939,20 @@ button {
   /* Past the hero, the bar is the frosted navigation pill. The rule above
      clears the fill on both states so the hero stays clear; this puts the
      glass back once the bar has left it. */
-  :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+  :is(.empty-stage--home, .empty-stage--hero)
     .empty-stage__bar--scrolled {
     border-color: var(--border-black-5);
     -webkit-backdrop-filter: blur(15px);
     backdrop-filter: blur(15px);
   }
 
-  :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+  :is(.empty-stage--home, .empty-stage--hero)
     .empty-stage__logo {
     width: 36px;
     height: 36px;
   }
 
-  :is(.empty-stage--home, .empty-stage--products, .empty-stage--applications, .empty-stage--about, .empty-stage--contact)
+  :is(.empty-stage--home, .empty-stage--hero)
     .empty-stage__logo::after {
     content: none;
   }
@@ -4501,10 +4501,7 @@ button {
   outline-offset: 3px;
 }
 
-.empty-stage--products,
-.empty-stage--applications,
-.empty-stage--about,
-.empty-stage--contact {
+.empty-stage--hero {
   position: relative;
   width: 100%;
   max-width: 100%;
@@ -4513,49 +4510,32 @@ button {
   gap: 0;
 }
 
-.empty-stage--products .empty-stage__content,
-.empty-stage--applications .empty-stage__content,
-.empty-stage--about .empty-stage__content,
-.empty-stage--contact .empty-stage__content {
+.empty-stage--hero .empty-stage__content {
   display: none;
 }
 
-.empty-stage--products .product-hero,
-.empty-stage--products .software,
-.empty-stage--products .hardware,
-.empty-stage--products .product-contact {
+/* Sections of an inner page fill the page frame. A new page adds its section classes to this list. */
+.empty-stage--hero
+  :is(
+    .product-hero,
+    .software,
+    .hardware,
+    .product-contact,
+    .application-hero,
+    .ideal,
+    .response,
+    .app-contact,
+    .about-hero,
+    .team,
+    .partners,
+    .contact-hero
+  ) {
   width: 100%;
   max-width: 100%;
   margin: 0;
 }
 
-.empty-stage--applications .application-hero,
-.empty-stage--applications .ideal,
-.empty-stage--applications .response,
-.empty-stage--applications .app-contact {
-  width: 100%;
-  max-width: 100%;
-  margin: 0;
-}
-
-.empty-stage--about .about-hero,
-.empty-stage--about .team,
-.empty-stage--about .partners {
-  width: 100%;
-  max-width: 100%;
-  margin: 0;
-}
-
-.empty-stage--contact .contact-hero {
-  width: 100%;
-  max-width: 100%;
-  margin: 0;
-}
-
-.empty-stage.empty-stage--products .footer,
-.empty-stage.empty-stage--applications .footer,
-.empty-stage.empty-stage--about .footer,
-.empty-stage.empty-stage--contact .footer {
+.empty-stage.empty-stage--hero .footer {
   width: 100%;
   max-width: 100%;
   margin-inline: 0;

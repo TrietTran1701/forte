@@ -34,7 +34,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run dev',
+    command: 'npm run seed && npm run dev',
     reuseExistingServer: true,
     url: 'http://localhost:3000',
   },

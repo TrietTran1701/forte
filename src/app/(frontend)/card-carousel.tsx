@@ -20,30 +20,15 @@ type FeatureSlide = {
   description: string
 }
 
-const featureSlides: FeatureSlide[] = [
-  {
-    src: '/images/key-1.webp',
-    alt: 'Drone fleet over a warehouse with live feed, patrol route, and fleet status',
-    title: 'Rapid Deployment',
-    description: 'Deliver highly effective, easy-to-deploy drone security solutions',
-  },
-  {
-    src: '/images/key-2.webp',
-    alt: 'Drone launching from a dock with site-ready checks and an auto-patrol route',
-    title: 'Monitor Continuously',
-    description: 'Enable continuous surveillance with minimal human error or delay',
-  },
-  {
-    src: '/images/key-3.webp',
-    alt: 'Operator reviewing live drone feeds, alert trends, and operational efficiency',
-    title: 'Lower Operating Costs',
-    description: 'Reduce operational costs while improving safety and visibility',
-  },
-]
+export function CardCarousel({
+  bodyClassName,
+  featureSlides,
+}: {
+  bodyClassName: string
+  featureSlides: FeatureSlide[]
+}) {
+  const renderedSlides = [...featureSlides, featureSlides[0]]
 
-const renderedSlides = [...featureSlides, featureSlides[0]]
-
-export function CardCarousel({ bodyClassName }: { bodyClassName: string }) {
   const rootRef = useRef<HTMLElement>(null)
   const goToRef = useRef<(index: number) => void>(() => {})
   const [activeIndex, setActiveIndex] = useState(0)

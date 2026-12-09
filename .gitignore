@@ -41,6 +41,8 @@ next-env.d.ts
 .env
 
 /media
+*.db
+.db
 .cursor
 
 # Playwright
@@ -49,3 +51,8 @@ node_modules/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Claude skills: check output and client image drop folder
+/.check-page/
+/incoming/
+/.db
