@@ -14,7 +14,7 @@ The standing, step-by-step server routine is in `doc/cap-nhat-len-server.md`. `H
 
 ## Trước khi cập nhật / Before you update
 - Cơ sở dữ liệu có thay đổi / Database changed: **Có / Yes** | **Không / No**
-  - Nếu Có: sao lưu trước (bước 2 trong `doc/cap-nhat-len-server.md`). / If Yes: back up first (step 2 of the routine).
+  - Nếu Có: sao lưu trước (mục 3 "Sao lưu" trong `doc/cap-nhat-len-server.md`). / If Yes: back up first (section 3 of the routine).
 - Lần đầu dùng hệ thống migration trên server này? / First release with migrations on this server?
   Làm "Bước một lần" trong `doc/cap-nhat-len-server.md` trước. / Do the one-time step in the routine first.
 

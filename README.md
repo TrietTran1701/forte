@@ -35,4 +35,4 @@ node scripts/clone-css.mjs --from about-hero --to careers-hero   # copy a sectio
 
 Known pre-existing problems that `npm run verify` ignores are listed in `scripts/check-page.baseline.json`. Fix one and remove its line. **If you change a convention** (breakpoint, easing, class naming, how pages register, the header's room for links), update `.claude/skills/_shared/` too, or the skills will teach the old way.
 
-Database: on Postgres the schema comes from `src/migrations/` (`npx payload migrate`), never from dev-mode push. After changing a global or collection, run `npm run migration:create -- <name>` and commit the result. An existing server first needs the one-time step in `doc/cap-nhat-len-server.md` section A.
+Database: on Postgres the schema comes from `src/migrations/` (`npx payload migrate`), never from dev-mode push. After changing a global or collection, run `npm run migration:create -- <name>` and commit the result. An existing server first needs the one-time step in `doc/cap-nhat-len-server.md` section 1.

@@ -1,21 +1,21 @@
-# Cập nhật website lên server (quy trình chuẩn) · Updating the live website (standard routine)
+# Hướng dẫn đưa bản cập nhật lên server
 
-Tiếng Việt ở phần đầu, English ở phần sau (từ mục "English").
+*Phần tiếng Việt ở bên dưới. English version ở phần tiếp theo.*
 
-Tài liệu này dành cho người quản lý server. Nó nối tiếp `doc/trien-khai-nginx-linux.md` (cài đặt lần đầu). Mỗi lần Claude tạo hoặc sửa trang, nó để lại một thư mục `release/<ngày>-<tên>/` có file `HUONG-DAN.md` ghi những gì **riêng của bản đó**. Bạn làm theo quy trình dưới đây, cộng với `HUONG-DAN.md`.
+Tài liệu này dành cho người quản lý server. Nó nối tiếp `doc/trien-khai-nginx-linux.md` (cài đặt lần đầu).
 
-Các lệnh giả định: dự án ở `/var/www/forte`, dịch vụ là `forte`, cơ sở dữ liệu `forte`, như trong tài liệu triển khai.
+Mỗi lần Claude tạo hoặc sửa trang, nó để lại một thư mục `release/<ngày>-<tên>/` có file `HUONG-DAN.md`. File đó ghi những gì riêng của bản cập nhật. Bạn làm theo các bước dưới đây, kèm file đó.
 
----
+Các lệnh giả định dự án nằm ở `/var/www/forte`, dịch vụ tên `forte`, cơ sở dữ liệu tên `forte`, giống tài liệu triển khai.
 
-## A. Bước một lần: bắt đầu dùng migration trên server này
+## 1. Việc làm một lần: bắt đầu dùng migration
 
-**Chỉ làm một lần**, trước bản cập nhật đầu tiên có thư mục `src/migrations/`. Các lần sau bỏ qua mục này.
+Làm đúng một lần, trước bản cập nhật đầu tiên có thư mục `src/migrations/`.
 
-**Vì sao cần:** lần triển khai đầu, `npm run seed` tạo các bảng trực tiếp và để lại một dòng đánh dấu `dev` trong bảng `payload_migrations`. Khi dòng đó còn, lệnh `npx payload migrate` hỏi một câu có/không rồi không áp dụng gì (và `npm run build` có thể treo chờ câu trả lời). Kết quả: trang mới hoặc trường mới không có bảng trong cơ sở dữ liệu. Bước này báo cho Payload biết "các bảng ban đầu đã có sẵn". Nó **không** thay đổi bảng hay dữ liệu nào, chỉ sửa bảng ghi chú `payload_migrations`.
+Lần triển khai đầu, lệnh `npm run seed` tạo bảng trực tiếp và để lại một dòng `dev` trong bảng `payload_migrations`. Khi dòng này còn, lệnh `npx payload migrate` hỏi một câu rồi không làm gì cả, nên trang mới và trường mới sẽ không có bảng. Bước này báo cho Payload biết các bảng ban đầu đã có sẵn. Nó không đổi bảng hay dữ liệu nào.
 
-1. Sao lưu (xem mục B.2).
-2. Lấy mã mới và cài thư viện:
+1. Sao lưu (xem mục 3).
+2. Lấy mã mới:
    ```bash
    cd /var/www/forte
    sudo git pull origin main
@@ -25,82 +25,100 @@ Các lệnh giả định: dự án ở `/var/www/forte`, dịch vụ là `forte
    ```bash
    node scripts/adopt-migrations.mjs
    ```
-   Kết quả đúng có dòng `Check passed: all … baseline tables and their columns exist.` Nếu thấy `STOP. The database does not match the baseline`, **dừng lại**, không chạy tiếp, và gửi nội dung thông báo cho người phát triển.
+   Kết quả đúng có dòng `Check passed`. Nếu thấy `STOP`, dừng lại và gửi nội dung thông báo cho người phát triển.
 4. Áp dụng:
    ```bash
    node scripts/adopt-migrations.mjs --yes
    ```
-5. Kiểm tra: `npx payload migrate` phải in `No migrations to run` hoặc chạy các migration mới hơn bản gốc (không hỏi câu nào).
+5. Kiểm tra: `npx payload migrate` in ra `No migrations to run` và không hỏi gì.
 
----
+## 2. Mỗi lần cập nhật
 
-## B. Quy trình cho mỗi bản cập nhật
+Mở `release/<ngày>-<tên>/HUONG-DAN.md` trước. Xem hai mục: **Cơ sở dữ liệu có thay đổi** và **Lệnh riêng cho bản này**.
 
-### B.1 Đọc `release/<ngày>-<tên>/HUONG-DAN.md`
-Xem hai mục: **"Cơ sở dữ liệu có thay đổi: Có/Không"** và **"Lệnh riêng cho bản này"**.
+### Bước 1. Sao lưu, nếu cơ sở dữ liệu có thay đổi
 
-### B.2 Sao lưu: chỉ khi cơ sở dữ liệu có thay đổi
-Nếu HUONG-DAN ghi "Có" (trang mới, trường mới, danh sách thêm mục):
+Nếu HUONG-DAN ghi "Có", chạy lệnh ở mục 3. Nếu ghi "Không", bỏ qua bước này.
+
+### Bước 2. Ghi lại phiên bản hiện tại
+
+```bash
+cd /var/www/forte
+git rev-parse --short HEAD
+```
+
+Ghi số này lại để quay về nếu cần.
+
+### Bước 3. Cập nhật
+
+Thứ tự này quan trọng, vì website dựng sẵn các trang từ cơ sở dữ liệu lúc build:
+
+```bash
+cd /var/www/forte
+sudo git pull origin main
+npm ci
+npx payload migrate
+# Nếu HUONG-DAN có lệnh riêng, chạy ở đây. Ví dụ:
+# npm run seed -- --only careers
+npm run build
+sudo chown -R www-data:www-data /var/www/forte
+sudo systemctl restart forte
+```
+
+Lưu ý:
+
+- Không bao giờ chạy `npm run seed` mà thiếu `--only <tên>`. Lệnh đó ghi đè toàn bộ chữ và ảnh mà biên tập viên đã sửa.
+- Giữ nguyên file `.env` và thư mục `media/`.
+- Nếu `npx payload migrate` hỏi "It looks like you've run Payload in dev mode", bạn chưa làm mục 1. Bấm Ctrl+C và làm mục 1 trước.
+
+### Bước 4. Nhập nội dung trên trang admin (nếu HUONG-DAN yêu cầu)
+
+Nếu bản cập nhật thêm trường hoặc mục vào trang đã có, HUONG-DAN có bảng "Nhập nội dung". Vào `/admin`, mở đúng màn hình, nhập, rồi bấm **Publish**. Ảnh nằm trong `release/<thư mục>/anh/`.
+
+Trang mới thì nội dung đã được nạp bằng lệnh `--only`. Có thể cần thêm một dòng nhãn menu: Admin → Site → Navigation labels → thêm dòng.
+
+### Bước 5. Kiểm tra
+
+- `sudo systemctl status forte` hiện `active (running)`.
+- `curl -I http://127.0.0.1:3000` trả về `200`.
+- Mở trang mới và các trang cũ trên điện thoại và máy tính.
+
+## 3. Sao lưu
+
 ```bash
 mkdir -p ~/backups
 sudo -u postgres pg_dump forte | gzip > ~/backups/forte-db-$(date +%F-%H%M).sql.gz
 tar czf ~/backups/forte-media-$(date +%F-%H%M).tgz -C /var/www/forte media
 ls -lh ~/backups
 ```
-Hai file vừa tạo phải có dung lượng lớn hơn 0. Nếu không, **dừng lại**.
 
-Nếu ghi "Không" (chỉ đổi giao diện, chữ hay hiệu ứng trong mã): không cần sao lưu thêm. Nên có sao lưu tự động hằng đêm (xem mục D).
+Hai file vừa tạo phải lớn hơn 0 byte. Nếu không, dừng lại.
 
-### B.3 Ghi lại phiên bản hiện tại (để quay lại)
-```bash
-cd /var/www/forte
-git rev-parse --short HEAD
+Nên có thêm sao lưu tự động hằng đêm, vì sao lưu theo từng bản cập nhật không cứu được một lỗi nhập nội dung. Thêm dòng này vào `sudo crontab -e`:
+
+```cron
+0 2 * * * mkdir -p /var/backups/forte && sudo -u postgres pg_dump forte | gzip > /var/backups/forte/db-$(date +\%F).sql.gz && tar czf /var/backups/forte/media-$(date +\%F).tgz -C /var/www/forte media && find /var/backups/forte -type f -mtime +14 -delete
 ```
-Ghi số này lại (ví dụ `3327b59`).
 
-### B.4 Cập nhật
-Thứ tự này quan trọng: **migrate → nạp nội dung trang mới → build → khởi động lại**. Website dựng sẵn các trang từ cơ sở dữ liệu lúc build, nên nội dung phải có trước khi build.
+Giữ 14 ngày gần nhất. Thỉnh thoảng chép thư mục này sang máy khác.
+
+## 4. Quay lại khi có sự cố
+
+**Quay lại code** (đủ cho hầu hết sự cố). Migration chỉ thêm bảng và cột, nên code cũ vẫn chạy được trên cơ sở dữ liệu mới:
+
 ```bash
 cd /var/www/forte
-sudo git pull origin main
-npm ci
-npx payload migrate
-# Nếu HUONG-DAN có "Lệnh riêng cho bản này", chạy ở đây, ví dụ:
-# npm run seed -- --only careers
-npm run build
-sudo chown -R www-data:www-data /var/www/forte
-sudo systemctl restart forte
-```
-- **Không bao giờ** chạy `npm run seed` không có `--only <tên>`: lệnh đó ghi đè mọi chữ và ảnh biên tập viên đã sửa. Với `--only`, lệnh từ chối chạy nếu trang đó đã có nội dung trên server.
-- Giữ nguyên `.env` và thư mục `media/`.
-- Nếu `npx payload migrate` hỏi "It looks like you've run Payload in dev mode…", bạn chưa làm mục A. Trả lời **không** (Ctrl+C) và làm mục A trước.
-
-### B.5 Nhập nội dung trên trang admin (nếu HUONG-DAN yêu cầu)
-Với bản thêm trường hoặc mục vào trang đã có, HUONG-DAN có bảng "Nhập nội dung". Vào `https://<tên miền>/admin`, mở đúng màn hình, nhập, bấm **Publish**. Ảnh nằm trong `release/<thư mục>/anh/`.
-Với **trang mới**, nội dung đã được nạp bằng lệnh `--only`. Trang `Site` có thể cần thêm một dòng nhãn menu mới: Admin → Site → Navigation labels → thêm dòng.
-
-### B.6 Kiểm tra
-- `sudo systemctl status forte` hiện `active (running)`.
-- `curl -I http://127.0.0.1:3000` trên server trả về `200`.
-- Mở trang mới và các trang cũ trên điện thoại và máy tính. Danh sách cần xem có trong HUONG-DAN.
-- Vào `/admin` → Pages → mở trang vừa thêm, xem đủ nội dung.
-
----
-
-## C. Quay lại khi có sự cố
-
-**Code (an toàn, dùng cho hầu hết sự cố):** các migration chỉ thêm bảng/cột, nên mã cũ vẫn chạy được với cơ sở dữ liệu mới.
-```bash
-cd /var/www/forte
-sudo git checkout <số-đã-ghi-ở-B.3>
+sudo git checkout <số đã ghi ở Bước 2>
 npm ci
 npm run build
 sudo chown -R www-data:www-data /var/www/forte
 sudo systemctl restart forte
 ```
-Khi muốn quay về bản mới nhất: `sudo git checkout main`, rồi chạy lại B.4.
 
-**Cơ sở dữ liệu (chỉ khi dữ liệu bị hỏng):** khôi phục từ bản sao lưu ở B.2. **Mọi nội dung được sửa sau thời điểm sao lưu sẽ mất.**
+Muốn về bản mới nhất: `sudo git checkout main`, rồi làm lại Bước 3.
+
+**Khôi phục cơ sở dữ liệu** (chỉ khi dữ liệu bị hỏng). Mọi nội dung sửa sau lần sao lưu sẽ mất:
+
 ```bash
 sudo systemctl stop forte
 sudo -u postgres psql -c "DROP DATABASE forte" -c "CREATE DATABASE forte OWNER forte"
@@ -109,63 +127,63 @@ tar xzf ~/backups/<file-media>.tgz -C /var/www/forte
 sudo chown -R www-data:www-data /var/www/forte
 sudo systemctl start forte
 ```
-Sau khi khôi phục cơ sở dữ liệu, cũng quay lại code như trên.
 
----
+Sau đó quay lại code như trên.
 
-## D. Sao lưu tự động hằng đêm (khuyến nghị)
-Nếu chỉ sao lưu khi có thay đổi cơ sở dữ liệu, một sai sót khi nhập nội dung sẽ không có bản để khôi phục. Thêm vào `sudo crontab -e`:
-```cron
-0 2 * * * mkdir -p /var/backups/forte && sudo -u postgres pg_dump forte | gzip > /var/backups/forte/db-$(date +\%F).sql.gz && tar czf /var/backups/forte/media-$(date +\%F).tgz -C /var/www/forte media && find /var/backups/forte -type f -mtime +14 -delete
-```
-Giữ 14 ngày gần nhất. Thỉnh thoảng chép thư mục này sang một máy khác.
+## 5. Khi gặp lỗi
 
-## E. Khi gặp lỗi
-
-| Hiện tượng | Nguyên nhân thường gặp | Cách xử lý |
-| --- | --- | --- |
-| `npm run build` treo | Chưa làm mục A, `payload migrate` đang chờ câu trả lời | Ctrl+C, làm mục A |
-| Trang mới báo `Missing "…" content. Run npm run seed.` | Chưa nạp nội dung | `npm run seed -- --only <tên>`, rồi build lại |
-| Trang mới 404 | Chưa build lại hoặc chưa khởi động lại | B.4 từ `npm run build` |
-| Ảnh không hiện | Thiếu quyền ghi `media/` | `sudo chown -R www-data:www-data /var/www/forte` |
-| `Refusing to seed … already has content` | Trang đã có nội dung trên server | Đúng như thiết kế. Chỉ thêm `--force` nếu chắc chắn muốn ghi đè |
-| Sửa trang `Site` báo thiếu dòng | Trang mới cần thêm nhãn menu | Admin → Site → Navigation labels → thêm dòng |
+| Hiện tượng | Cách xử lý |
+| --- | --- |
+| `npm run build` bị treo | Chưa làm mục 1. Bấm Ctrl+C và làm mục 1. |
+| Trang mới báo `Missing "…" content` | Chạy `npm run seed -- --only <tên>`, rồi build lại. |
+| Trang mới báo 404 | Build lại và khởi động lại dịch vụ (Bước 3). |
+| Ảnh không hiện | Chạy `sudo chown -R www-data:www-data /var/www/forte`. |
+| `Refusing to seed … already has content` | Đúng thiết kế, trang đã có nội dung trên server. Chỉ thêm `--force` nếu thật sự muốn ghi đè. |
+| Lưu màn hình Site báo thiếu dòng | Thêm dòng nhãn cho trang mới ở Navigation labels. |
 
 ---
 
 # English
 
-For whoever runs the server. It continues `doc/trien-khai-nginx-linux.md` (first-time setup). Each time Claude creates or changes a page it leaves a folder `release/<date>-<name>/` with a `HUONG-DAN.md` listing what is **specific to that release**. Follow the routine below together with that file. Commands assume the project is in `/var/www/forte`, the service is `forte`, the database is `forte`, as in the setup guide.
+For whoever runs the server. It continues `doc/trien-khai-nginx-linux.md` (first-time setup). Each time Claude creates or changes a page, it leaves a folder `release/<date>-<name>/` with a `HUONG-DAN.md` listing what is specific to that release. Follow the steps below together with that file. Commands assume the project is in `/var/www/forte`, the service is `forte` and the database is `forte`.
 
-## A. One-time step: start using migrations on this server
+## 1. One-time step: start using migrations
 
-Do this **once**, before the first release that contains a `src/migrations/` folder.
+Do this once, before the first release that includes a `src/migrations/` folder.
 
-**Why:** on first deploy, `npm run seed` created the tables directly ("dev mode") and left a marker row `dev` in the `payload_migrations` table. While it exists, `npx payload migrate` asks a yes/no question and applies nothing (and `npm run build` can hang waiting). New pages and fields then have no tables. This step tells Payload that the original tables already exist. It changes **no** tables or data, only the `payload_migrations` bookkeeping table.
+On first deploy, `npm run seed` created the tables directly and left a `dev` row in `payload_migrations`. While it exists, `npx payload migrate` asks a question and applies nothing, so new pages and fields get no tables. This step tells Payload the original tables already exist. It changes no tables or data.
 
-1. Back up (see B.2).
+1. Back up (section 3).
 2. `cd /var/www/forte && sudo git pull origin main && npm ci`
-3. Dry run, changes nothing: `node scripts/adopt-migrations.mjs`. A correct result includes `Check passed: all … baseline tables and their columns exist.` If you see `STOP. The database does not match the baseline`, **stop** and send the message to the developer.
+3. Dry run: `node scripts/adopt-migrations.mjs`. You want to see `Check passed`. If you see `STOP`, stop and send the message to the developer.
 4. Apply: `node scripts/adopt-migrations.mjs --yes`
-5. Check: `npx payload migrate` prints `No migrations to run` (or applies migrations newer than the baseline) without asking anything.
+5. Check: `npx payload migrate` prints `No migrations to run` and asks nothing.
 
-## B. Routine for every release
+## 2. Every release
 
-1. **Read** `release/<date>-<name>/HUONG-DAN.md`: "Database changed: Yes/No" and "Commands specific to this release".
-2. **Back up, only if the database changed:** run the commands in B.2 above (`pg_dump` and `tar` of `media`); both files must be larger than zero bytes or you stop. If "No", no extra backup (but keep the nightly one, section D).
-3. **Note the current version** for rollback: `git rev-parse --short HEAD`.
-4. **Update**, in this order: `git pull` → `npm ci` → `npx payload migrate` → (release-specific commands, e.g. `npm run seed -- --only careers`) → `npm run build` → `chown` → `systemctl restart forte`. Order matters: the site prerenders pages from the database at build time. **Never** run `npm run seed` without `--only <name>`; it overwrites everything editors changed. With `--only`, it refuses if that page already has content on the server. Keep `.env` and `media/`. If `npx payload migrate` asks "It looks like you've run Payload in dev mode…", do section A first; answer no (Ctrl+C).
-5. **Enter content in the live admin** if the release guide has an "Enter content" table (for fields or items added to an existing page): open the screen, enter, **Publish**. Images are in `release/<folder>/anh/`. For a **new page** the content was loaded by the `--only` command. The Site screen may need a new row: Admin → Site → Navigation labels → add a row.
-6. **Check:** `systemctl status forte` is `active (running)`; `curl -I http://127.0.0.1:3000` returns `200`; open the new page and the old pages on phone and computer; open the page in Admin → Pages.
+Read `release/<date>-<name>/HUONG-DAN.md` first: "Database changed" and "Commands specific to this release".
 
-## C. Going back
+1. **Back up** (section 3) only if the database changed.
+2. **Note the current version:** `git rev-parse --short HEAD`.
+3. **Update**, in this order, because the site prerenders pages from the database at build time: `git pull` → `npm ci` → `npx payload migrate` → release-specific commands (for example `npm run seed -- --only careers`) → `npm run build` → `chown` → `systemctl restart forte`. Never run `npm run seed` without `--only <name>`: it overwrites everything editors changed. Keep `.env` and `media/`. If `payload migrate` asks about dev mode, do section 1 first.
+4. **Enter content in the admin** if the release guide has an "Enter content" table: open the screen, enter, press **Publish**. Images are in `release/<folder>/anh/`. A new page already has its content from the `--only` command, but may need a new row in Admin → Site → Navigation labels.
+5. **Check:** `systemctl status forte` shows `active (running)`, `curl -I http://127.0.0.1:3000` returns `200`, and the new and old pages open on phone and computer.
 
-**Code (safe, enough for most problems).** Migrations only add tables or columns, so older code runs fine on the newer database: `git checkout <hash from B.3>`, `npm ci`, `npm run build`, `chown`, `systemctl restart forte`. Return to the latest later with `git checkout main` and B.4.
+## 3. Backup
 
-**Database (only if data is broken).** Restore the B.2 backup: stop the service, drop and recreate the database, `gunzip -c <db backup> | sudo -u postgres psql forte`, restore `media` from the archive, `chown`, start the service (commands in section C above). **Everything edited after the backup is lost.** Roll the code back too.
+Use the `pg_dump` and `tar` commands from the Vietnamese section 3. Both files must be larger than zero bytes. Also set up the nightly cron job from that section: backing up per release does not protect against a mistake made while entering content. It keeps 14 days.
 
-## D. Nightly backup (recommended)
-Backing up only on database changes leaves no copy for a mistake made while entering content. Add the cron line from section D above (`sudo crontab -e`); it keeps 14 days. Copy the folder to another machine now and then.
+## 4. Going back
 
-## E. Troubleshooting
-`npm run build` hangs → section A not done. `Missing "…" content. Run npm run seed.` → `npm run seed -- --only <name>`, rebuild. New page 404 → rebuild and restart. Images missing → `chown` on `media/`. `Refusing to seed … already has content` → working as designed; use `--force` only if you really intend to overwrite. Saving the Site screen asks for a missing row → add the new page's label row.
+**Code (enough for most problems).** Migrations only add tables and columns, so older code runs on the newer database: `git checkout <number from step 2>`, `npm ci`, `npm run build`, `chown`, `systemctl restart forte`. Return with `git checkout main` and step 3.
+
+**Database (only if data is broken).** Restore the backup with the commands in section 4 above. Everything edited after the backup is lost. Roll the code back too.
+
+## 5. Troubleshooting
+
+- Build hangs: section 1 not done.
+- `Missing "…" content`: `npm run seed -- --only <name>`, then rebuild.
+- New page 404: rebuild and restart.
+- Images missing: `chown` on the project folder.
+- `Refusing to seed … already has content`: working as designed. Use `--force` only if you really want to overwrite.
+- Saving the Site screen reports a missing row: add the new page's label row.
